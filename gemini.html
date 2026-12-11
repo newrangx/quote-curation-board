@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>글반장 문장 큐레이션·선택 대시보드</title>
+  <style>
+    :root {
+      --bg-app: #f3f4f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f9fafb;
+      --bg-muted: #eef0f3;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-subtle: #e5e7eb;
+      --border-strong: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --select-bg: #111827;
+      --select-text: #ffffff;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: #f59e0b;
+      --chip-bg: #f1f5f9;
+      --chip-text: #334155;
+      --toast-bg: #111827;
+      --toast-text: #f9fafb;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #0f1115;
+      --bg-surface: #171a21;
+      --bg-subtle: #1e222b;
+      --bg-muted: #252a35;
+      --text-primary: #f3f4f6;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: #282e3b;
+      --border-strong: #3b4457;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --select-bg: #f3f4f6;
+      --select-text: #111827;
+      --warn-bg: #3b2608;
+      --warn-text: #fcd34d;
+      --warn-border: #d97706;
+      --chip-bg: #232936;
+      --chip-text: #cbd5e1;
+      --toast-bg: #f3f4f6;
+      --toast-text: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      min-height: 44px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-stats {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-primary {
+      background: var(--select-bg);
+      color: var(--select-text);
+      border-color: var(--select-bg);
+      padding: 0 14px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--select-bg);
+    }
+
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .left-rail {
+      position: sticky;
+      top: 82px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rail-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      font-size: 14px;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cat-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cat-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .cat-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .main-grid-wrap {
+      min-width: 0;
+    }
+
+    .grid-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .remaining-badge {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .quote-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .quote-card.is-selected {
+      border-color: var(--accent);
+    }
+
+    .unclear-strip {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-bottom: 1px solid var(--warn-border);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-body {
+      padding: 16px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .cat-tag {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-verified {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-unclear-badge {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quote-text-btn {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      font-size: 21px;
+      line-height: 1.55;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      padding: 4px 0;
+      word-break: keep-all;
+    }
+
+    .quote-text-btn:hover {
+      color: var(--accent);
+    }
+
+    .quote-text-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      border-radius: 6px;
+    }
+
+    .card-subrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .variant-chip {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .kw-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kw-item {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 18px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+    }
+
+    .btn-skip {
+      min-height: 44px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .btn-select {
+      min-height: 44px;
+      background: var(--select-bg);
+      color: var(--select-text);
+      border-color: var(--select-bg);
+    }
+
+    .btn-select.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .right-rail {
+      position: sticky;
+      top: 82px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tray-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tray-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .tray-item {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tray-item-text {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+
+    .tray-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .btn-remove {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .export-btn {
+      min-height: 44px;
+      font-size: 13px;
+      padding: 0 10px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    /* Swipeable Sheet / Panel */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.is-open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      background: var(--bg-surface);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      touch-action: none;
+      will-change: transform;
+    }
+
+    .swipe-handle-bar {
+      padding: 12px 18px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .swipe-pill {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+
+    .swipe-hint-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-close-secondary {
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+
+    .sheet-scroll {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-quote {
+      font-size: 22px;
+      line-height: 1.55;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .detail-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .detail-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-box-content {
+      font-size: 14px;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .skipped-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast-undo-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-size: 13px;
+    }
+
+    .mobile-tray-trigger {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .right-rail {
+        display: none;
+      }
+
+      .mobile-tray-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px 14px 40px;
+      }
+
+      .left-rail {
+        position: static;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .app-header {
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <h1 class="brand-title">글반장 문장 큐레이션</h1>
+        <span class="brand-stats" id="headerStats">전체 35건</span>
+      </div>
+
+      <div class="header-controls">
+        <div class="seg-group" role="group" aria-label="출처 상태 필터">
+          <button type="button" class="seg-btn" data-status-filter="all" aria-pressed="true">출처 전체</button>
+          <button type="button" class="seg-btn" data-status-filter="verified" aria-pressed="false">출처 확인</button>
+          <button type="button" class="seg-btn" data-status-filter="unclear" aria-pressed="false">출처 불분명</button>
+        </div>
+
+        <button type="button" id="openSkippedBtn">건너뛴 문장 (<span id="skippedCount">0</span>)</button>
+        <button type="button" id="openTraySheetBtn" class="btn-primary mobile-tray-trigger">보관함·추출 (<span id="mobileTrayCount">0</span>)</button>
+        <button type="button" id="themeToggleBtn" aria-label="라이트 다크 모드 전환">다크 모드</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="left-rail" aria-label="카테고리 및 검색">
+      <div>
+        <label for="searchInput" class="rail-label">검색 (문장·출처·키워드·메모)</label>
+        <input type="search" id="searchInput" class="search-input" placeholder="검색어 입력" autocomplete="off" />
+      </div>
+
+      <div>
+        <span class="rail-label">카테고리</span>
+        <div class="cat-list" id="categoryList"></div>
+      </div>
+    </aside>
+
+    <section class="main-grid-wrap" aria-label="문장 목록">
+      <div class="grid-toolbar">
+        <span class="remaining-badge" id="remainingBadge">남은 문장 35건 · 표시 35건</span>
+        <button type="button" id="resetFiltersBtn">필터 초기화</button>
+      </div>
+      <div class="card-grid" id="cardGrid"></div>
+    </section>
+
+    <aside class="right-rail" aria-label="선택 보관함 및 추출">
+      <div class="tray-head">
+        <h2 class="tray-title">선택 보관함 (<span id="railTrayCount">0</span>)</h2>
+        <button type="button" id="clearTrayBtn" class="btn-remove">비우기</button>
+      </div>
+      <div class="tray-list" id="railTrayList"></div>
+      <div class="export-grid">
+        <button type="button" class="export-btn" data-export="txt">텍스트 복사</button>
+        <button type="button" class="export-btn" data-export="json">JSON 다운로드</button>
+        <button type="button" class="export-btn" data-export="csv">CSV 다운로드</button>
+        <button type="button" class="export-btn" data-export="md">마크다운 복사</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Swipeable Detail Sheet -->
+  <div class="sheet-backdrop" id="detailBackdrop" aria-hidden="true">
+    <div class="sheet-panel" id="detailPanel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="swipe-handle-bar" data-swipe-target="detail">
+        <div class="swipe-pill"></div>
+        <div class="swipe-hint-row">
+          <span id="detailTitle">문장 상세 · 아래로 스와이프하여 닫기</span>
+          <button type="button" class="btn-close-secondary" id="closeDetailBtn">닫기</button>
+        </div>
+      </div>
+      <div class="sheet-scroll" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Swipeable Skipped Sheet -->
+  <div class="sheet-backdrop" id="skippedBackdrop" aria-hidden="true">
+    <div class="sheet-panel" id="skippedPanel" role="dialog" aria-modal="true" aria-labelledby="skippedTitle">
+      <div class="swipe-handle-bar" data-swipe-target="skipped">
+        <div class="swipe-pill"></div>
+        <div class="swipe-hint-row">
+          <span id="skippedTitle">건너뛴 문장 관리 · 아래로 스와이프하여 닫기</span>
+          <button type="button" class="btn-close-secondary" id="closeSkippedBtn">닫기</button>
+        </div>
+      </div>
+      <div class="sheet-scroll" id="skippedBody"></div>
+    </div>
+  </div>
+
+  <!-- Swipeable Tray & Export Sheet (Mobile/Tablet) -->
+  <div class="sheet-backdrop" id="trayBackdrop" aria-hidden="true">
+    <div class="sheet-panel" id="trayPanel" role="dialog" aria-modal="true" aria-labelledby="traySheetTitle">
+      <div class="swipe-handle-bar" data-swipe-target="tray">
+        <div class="swipe-pill"></div>
+        <div class="swipe-hint-row">
+          <span id="traySheetTitle">선택 보관함 및 추출 · 아래로 스와이프하여 닫기</span>
+          <button type="button" class="btn-close-secondary" id="closeTraySheetBtn">닫기</button>
+        </div>
+      </div>
+      <div class="sheet-scroll" id="traySheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    const CATEGORIES = [
+      { key: "all", label: "전체" },
+      { key: "sns", label: "SNS·온라인" },
+      { key: "global", label: "영문·해외 번역" },
+      { key: "book", label: "책·출판 발췌" },
+      { key: "author", label: "작가·철학자 명언" },
+      { key: "life", label: "사람·일상 문장" }
+    ];
+
+    const SENTENCES = [
+      {
+        id: "q01",
+        category: "sns",
+        categoryLabel: "SNS·온라인",
+        text: "연락이 뜸해진 사람을 잃었다고 생각하지 않는다. 각자 사는 자리가 달라진 것뿐이다.",
+        en: "",
+        credit: "출처 불분명 (확인 필요)",
+        status: "unclear",
+        keywords: ["인간관계", "거리"],
+        note: "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+        variant: ""
+      },
+      {
+        id: "q02",
+        category: "sns",
+        categoryLabel: "SNS·온라인",
+        text: "잘 버티는 사람은 티를 내지 않는다. 그래서 주변은 그가 괜찮은 줄 안다.",
+        en: "",
+        credit: "출처 불분명 (확인 필요)",
+        status: "unclear",
+        keywords: ["버팀", "오해"],
+        note: "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+        variant: ""
+      },
+      {
+        id: "q03",
+        category: "sns",
+        categoryLabel: "SNS·온라인",
+        text: "기분이 안 좋은 날은 결정을 미룬다. 대부분의 후회는 피곤한 상태에서 내린 선택에서 나온다.",
+        en: "",
+        credit: "출처 불분명 (확인 필요)",
+        status: "unclear",
+        keywords: ["결정", "후회"],
+        note: "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+        variant: ""
+      },
+      {
+        id: "q04",
+        category: "sns",
+        categoryLabel: "SNS·온라인",
+        text: "돈이 없어서 못 산 게 아니라, 그때 사려던 마음이 지나가 버렸다. 사람도 그렇다.",
+        en: "",
+        credit: "출처 불분명 (확인 필요)",
+        status: "unclear",
+        keywords: ["타이밍", "마음"],
+        note: "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+        variant: ""
+      },
+      {
+        id: "q05",
+        category: "sns",
+        categoryLabel: "SNS·온라인",
+        text: "칭찬은 기억에 남고 지적은 오래 남는다. 그래서 말을 고를 때는 지적 쪽을 더 조심한다.",
+        en: "",
+        credit: "출처 불분명 (확인 필요)",
+        status: "unclear",
+        keywords: ["말", "관계"],
+        note: "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+        variant: ""
+      },
+      {
+        id: "q06",
+        category: "sns",
+        categoryLabel: "SNS·온라인",
+        text: "이직을 결심하는 순간은 회의실이 아니라 퇴근길 지하철에서 온다.",
+        en: "",
+        credit: "출처 불분명 (확인 필요)",
+        status: "unclear",
+        keywords: ["일", "이직"],
+        note: "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+        variant: ""
+      },
+      {
+        id: "q07",
+        category: "sns",
+        categoryLabel: "SNS·온라인",
+        text: "오늘 하루를 견뎠으면 오늘 할 일은 다 한 것이다.",
+        en: "",
+        credit: "출처 불분명 (확인 필요)",
+        status: "unclear",
+        keywords: ["버팀", "하루"],
+        note: "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+        variant: ""
+      },
+      {
+        id: "q09",
+        category: "book",
+        categoryLabel: "책·출판 발췌",
+        text: "가장 중요한 것은 눈에 보이지 않는다.",
+        en: "",
+        credit: "『어린 왕자』 · 생텍쥐페리",
+        status: "verified",
+        keywords: ["본질", "마음"],
+        note: "21장. 옮긴이에 따라 표현이 다를 수 있음.",
+        variant: "변형 버전 있음 (가장 대중적인 버전 우선 선정) · 반말 번역 ‘가장 중요한 것은 눈에 보이지 않아’도 널리 쓰임"
+      },
+      {
+        id: "q10",
+        category: "book",
+        categoryLabel: "책·출판 발췌",
+        text: "인간은 파괴될 수는 있어도 패배하지는 않는다.",
+        en: "",
+        credit: "『노인과 바다』 · 어니스트 헤밍웨이",
+        status: "verified",
+        keywords: ["버팀", "용기"],
+        note: "옮긴이에 따라 표현이 다를 수 있음.",
+        variant: "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘인간은 패배할 수 있지만 정복되지는 않는다’로 옮기는 판본이 많음"
+      },
+      {
+        id: "q11",
+        category: "book",
+        categoryLabel: "책·출판 발췌",
+        text: "우리는 별의 먼지로 만들어졌다.",
+        en: "",
+        credit: "『코스모스』 · 칼 세이건",
+        status: "verified",
+        keywords: ["우주", "태도"],
+        note: "원문 \"We are made of star stuff.\"",
+        variant: "변형 버전 있음 · ‘우리는 별의 재료로 만들어졌다’로 옮긴 판본도 널리 쓰임"
+      },
+      {
+        id: "q12",
+        category: "book",
+        categoryLabel: "책·출판 발췌",
+        text: "나는 숲으로 갔다. 삶을 온전히 살아보려고.",
+        en: "",
+        credit: "『월든』 · 헨리 데이비드 소로",
+        status: "verified",
+        keywords: ["삶의 태도", "소박"],
+        note: "옮긴이에 따라 표현이 다를 수 있음.",
+        variant: "변형 버전 있음 · ‘나는 숲 속으로 들어갔다. 삶을 온전히 살아보려고’로 옮긴 판본이 많음"
+      },
+      {
+        id: "q13",
+        category: "book",
+        categoryLabel: "책·출판 발췌",
+        text: "인간은 한 줄기 갈대에 지나지 않는다. 그러나 생각하는 갈대다.",
+        en: "",
+        credit: "『팡세』 · 블레즈 파스칼",
+        status: "verified",
+        keywords: ["사유", "존엄"],
+        note: "단편 347(브룬슈비크 판 200).",
+        variant: "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘인간은 자연에서 가장 약한 갈대에 불과하다. 그러나 그는 생각하는 갈대다’가 원문에 더 가까움"
+      },
+      {
+        id: "q14",
+        category: "book",
+        categoryLabel: "책·출판 발췌",
+        text: "소설은 큰길 위를 걷는 거울이다.",
+        en: "",
+        credit: "『적과 흑』 · 스탕달",
+        status: "verified",
+        keywords: ["기록", "시선"],
+        note: "제13장 머리글. 원문 \"Un roman est un miroir qui se promène sur une grande route.\"",
+        variant: ""
+      },
+      {
+        id: "q15",
+        category: "book",
+        categoryLabel: "책·출판 발췌",
+        text: "어느 날 아침, 그레고르 잠자가 불안한 꿈에서 깨어났을 때, 그는 침대 위에서 거대한 벌레로 변해 있는 자신을 발견했다.",
+        en: "",
+        credit: "『변신』 · 프란츠 카프카",
+        status: "verified",
+        keywords: ["일상", "소외"],
+        note: "도입부 첫 문장. 번역본에 따라 표현이 다름.",
+        variant: "변형 버전 있음 · 번역본마다 ‘벌레/충’·‘흉측한 벌레’ 등 표현이 갈림"
+      },
+      {
+        id: "q17",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "같은 강물에 두 번 들어가는 사람은 없다.",
+        en: "",
+        credit: "헤라클레이토스",
+        status: "verified",
+        keywords: ["변화", "시간"],
+        note: "플라톤 『크라튈로스』에 전하는 단편.",
+        variant: "변형 버전 있음 · ‘같은 강에 두 번 들어갈 수 없다’가 더 널리 쓰임"
+      },
+      {
+        id: "q18",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "우리에게 시간이 적은 것이 아닙니다. 우리가 많이 허비했을 뿐입니다.",
+        en: "",
+        credit: "세네카 · 『인생의 짧음에 관하여』",
+        status: "verified",
+        keywords: ["시간", "낭비"],
+        note: "1장.",
+        variant: "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘우리에게 주어진 인생이 짧은 것이 아니라 우리가 짧게 만든 것이다’"
+      },
+      {
+        id: "q19",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "춤추는 별을 낳으려면 아직 자기 안에 혼돈을 품고 있어야 한다.",
+        en: "",
+        credit: "프리드리히 니체 · 『차라투스트라는 이렇게 말했다』",
+        status: "verified",
+        keywords: ["창작", "혼돈"],
+        note: "서설 5절.",
+        variant: "변형 버전 있음 · ‘춤추는 별 하나를 탄생시키기 위해 우리는 혼돈을 품어야 한다’"
+      },
+      {
+        id: "q20",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "산꼭대기로 향한 투쟁 그 자체가 사람의 마음을 가득 채우기에 충분하다. 행복한 시지프를 상상해보아야 한다.",
+        en: "",
+        credit: "알베르 카뮈 · 『시지프 신화』",
+        status: "verified",
+        keywords: ["반복", "행복"],
+        note: "결론부 마지막 문장(이가림 역 172~173쪽).",
+        variant: "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘우리는 행복한 시지프를 상상해야 한다’ / ‘행복한 시지프를 상상해보아야 한다’"
+      },
+      {
+        id: "q21",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "자유로운 사람은 죽음보다 삶을 생각한다.",
+        en: "",
+        credit: "바뤼흐 스피노자 · 『에티카』",
+        status: "verified",
+        keywords: ["자유", "삶의 태도"],
+        note: "4부 명제 67.",
+        variant: "변형 버전 있음 · ‘자유인은 죽음에 대해 가장 적게 생각하고, 삶에 대해 가장 많이 생각한다’"
+      },
+      {
+        id: "q22",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "우리를 흔드는 것은 사건이 아니라 사건에 대한 판단이다.",
+        en: "",
+        credit: "에픽테토스 · 『엥케이리디온』",
+        status: "verified",
+        keywords: ["판단", "마음"],
+        note: "5장.",
+        variant: "변형 버전 있음 · ‘사람들을 흔드는 것은 사건 자체가 아니라 그 사건에 대한 견해다’"
+      },
+      {
+        id: "q23",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "인생은 뒤돌아볼 때 비로소 이해되지만, 앞을 향해 살아가야 한다.",
+        en: "",
+        credit: "쇠렌 키르케고르 · 『키르케고르의 일기』",
+        status: "verified",
+        keywords: ["성찰", "시간"],
+        note: "JJ:167(1843). 널리 도는 축약형.",
+        variant: "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘삶은 앞을 향해 살지만 뒤를 돌아볼 때 이해된다’가 축약형으로 더 널리 돎"
+      },
+      {
+        id: "q24",
+        category: "author",
+        categoryLabel: "작가·철학자 명언",
+        text: "말할 수 없는 것에 대해서는 침묵해야 한다.",
+        en: "",
+        credit: "루트비히 비트겐슈타인 · 『논리철학논고』",
+        status: "verified",
+        keywords: ["언어", "침묵"],
+        note: "명제 7.",
+        variant: "변형 버전 있음 · ‘말할 수 없는 것에 관해서는 침묵하지 않으면 안 된다’"
+      },
+      {
+        id: "q25",
+        category: "life",
+        categoryLabel: "사람·일상 문장",
+        text: "엄마가 늘 같은 말을 반복하셔서 듣기 싫었는데, 이제는 그 말을 듣고 싶은 날이 있다.",
+        en: "",
+        credit: "글반장 편집부 · 신규 작성",
+        status: "verified",
+        keywords: ["가족", "나이"],
+        note: "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
+        variant: ""
+      },
+      {
+        id: "q26",
+        category: "life",
+        categoryLabel: "사람·일상 문장",
+        text: "아이를 재우고 돌아온 거실에서, 아무도 없는 10분이 제일 길고 제일 짧다.",
+        en: "",
+        credit: "글반장 편집부 · 신규 작성",
+        status: "verified",
+        keywords: ["아이", "하루"],
+        note: "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
+        variant: ""
+      },
+      {
+        id: "q27",
+        category: "life",
+        categoryLabel: "사람·일상 문장",
+        text: "10년 만에 만난 친구와 30분 동안 아무것도 하지 않았다. 그게 제일 좋은 만남이었다.",
+        en: "",
+        credit: "글반장 편집부 · 신규 작성",
+        status: "verified",
+        keywords: ["친구", "시간"],
+        note: "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
+        variant: ""
+      },
+      {
+        id: "q28",
+        category: "life",
+        categoryLabel: "사람·일상 문장",
+        text: "회사에서 가장 배운 것은 일하는 법이 아니라, 모르는 것을 모른다고 말하는 법이었다.",
+        en: "",
+        credit: "글반장 편집부 · 신규 작성",
+        status: "verified",
+        keywords: ["일", "태도"],
+        note: "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
+        variant: ""
+      },
+      {
+        id: "q29",
+        category: "life",
+        categoryLabel: "사람·일상 문장",
+        text: "장인은 같은 동작을 실수 없이 반복하는 사람이 아니라, 같은 동작을 매번 새로 시작하는 사람이다.",
+        en: "",
+        credit: "글반장 편집부 · 신규 작성",
+        status: "verified",
+        keywords: ["장인", "반복"],
+        note: "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
+        variant: ""
+      },
+      {
+        id: "q32",
+        category: "life",
+        categoryLabel: "사람·일상 문장",
+        text: "병원 대기실에서 스무 명을 보면, 스무 가지 사정이 있다는 걸 알게 된다. 짜증은 거기서 줄어든다.",
+        en: "",
+        credit: "글반장 편집부 · 신규 작성",
+        status: "verified",
+        keywords: ["사람", "이해"],
+        note: "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
+        variant: ""
+      },
+      {
+        id: "q33",
+        category: "global",
+        categoryLabel: "영문·해외 번역",
+        text: "당신은 목표의 높이까지 올라가지 않는다. 시스템의 높이까지 떨어진다.",
+        en: "You do not rise to the level of your goals. You fall to the level of your systems.",
+        credit: "제임스 클리어 · 『아주 작은 습관의 힘』",
+        status: "verified",
+        keywords: ["습관", "시스템"],
+        note: "X·뉴스레터에서 가장 많이 인용되는 구절. 원문 그대로.",
+        variant: "변형 버전 있음 · ‘목표의 높이만큼 성장하지 않는다. 시스템의 높이만큼 결과가 나온다’"
+      },
+      {
+        id: "q34",
+        category: "global",
+        categoryLabel: "영문·해외 번역",
+        text: "오래 갈 사람과 오래 갈 게임을 하라.",
+        en: "Play long-term games with long-term people.",
+        credit: "네이벌 라비칸트 · 「How to Get Rich」",
+        status: "verified",
+        keywords: ["관계", "장기"],
+        note: "2018년 트위터 연작과 팟캐스트에서 정리된 문장.",
+        variant: ""
+      },
+      {
+        id: "q35",
+        category: "global",
+        categoryLabel: "영문·해외 번역",
+        text: "매일 아침보다 조금 더 현명해지려고 하루를 써라.",
+        en: "Spend each day trying to be a little wiser than you were when you woke up.",
+        credit: "찰리 멍거 · 『가난한 찰리의 연감』",
+        status: "verified",
+        keywords: ["배움", "하루"],
+        note: "원문 그대로.",
+        variant: ""
+      },
+      {
+        id: "q36",
+        category: "global",
+        categoryLabel: "영문·해외 번역",
+        text: "가장 뻔하고 어디에나 있으며 중요한 현실일수록 보기도, 말하기도 가장 어렵다.",
+        en: "The most obvious, ubiquitous, important realities are often the ones that are hardest to see and talk about.",
+        credit: "데이비드 포스터 월리스 · 『이것은 물이다』",
+        status: "verified",
+        keywords: ["인식", "일상"],
+        note: "2005년 케니언 대학 졸업연설. 원문 그대로.",
+        variant: ""
+      },
+      {
+        id: "q37",
+        category: "global",
+        categoryLabel: "영문·해외 번역",
+        text: "읽고 싶은데 아직 없는 책이 있다면, 네가 그 책을 써야 한다.",
+        en: "If there's a book that you want to read, but it hasn't been written yet, then you must write it.",
+        credit: "토니 모리슨",
+        status: "verified",
+        keywords: ["창작", "시작"],
+        note: "1981년 오하이오 예술위원회 연설.",
+        variant: ""
+      },
+      {
+        id: "q38",
+        category: "global",
+        categoryLabel: "영문·해외 번역",
+        text: "사람들은 네가 한 말을 잊고, 네가 한 일도 잊는다. 하지만 네가 어떤 느낌을 주었는지는 잊지 않는다.",
+        en: "People will forget what you said, people will forget what you did, but people will never forget how you made them feel.",
+        credit: "마야 안젤루 (원출처 확인 필요)",
+        status: "unclear",
+        keywords: ["관계", "기억"],
+        note: "마야 안젤루 명언으로 널리 유통되지만, 어느 연설·저서인지 원출처가 확인되지 않음.",
+        variant: "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘사람은 말을 잊고 행동을 잊지만 느낌은 잊지 않는다’"
+      },
+      {
+        id: "q39",
+        category: "global",
+        categoryLabel: "영문·해외 번역",
+        text: "무의식을 의식으로 끌어올리지 않으면, 그것이 네 삶을 이끌고 너는 그걸 운명이라 부를 것이다.",
+        en: "Until you make the unconscious conscious, it will direct your life and you will call it fate.",
+        credit: "카를 융 (원출처 확인 필요)",
+        status: "unclear",
+        keywords: ["무의식", "운명"],
+        note: "융의 명언으로 널리 유통되지만, 저작에서 정확한 위치가 확인되지 않음.",
+        variant: "변형 버전 있음 · ‘무의식을 의식화하지 않으면 그것이 삶을 지배하고, 너는 그것을 운명이라 부른다’"
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      skipped: "banjang_curation_skipped_v1",
+      selected: "banjang_curation_selected_v1",
+      theme: "banjang_curation_theme_v1"
+    };
+
+    const state = {
+      category: "all",
+      statusFilter: "all",
+      search: "",
+      skippedIds: loadIdArray(STORAGE_KEYS.skipped),
+      selectedIds: loadIdArray(STORAGE_KEYS.selected),
+      activeDetailId: null,
+      lastSkippedId: null
+    };
+
+    function loadIdArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveIdArray(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (e) {
+        // ignore storage quota errors
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.theme);
+      const theme = saved === "dark" ? "dark" : "light";
+      applyTheme(theme);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      const btn = document.getElementById("themeToggleBtn");
+      btn.textContent = theme === "dark" ? "라이트 모드" : "다크 모드";
+    }
+
+    function getSentenceById(id) {
+      return SENTENCES.find(function (item) {
+        return item.id === id;
+      }) || null;
+    }
+
+    function getActiveSentences() {
+      const skipSet = new Set(state.skippedIds);
+      return SENTENCES.filter(function (item) {
+        return !skipSet.has(item.id);
+      });
+    }
+
+    function getFilteredSentences() {
+      const q = state.search.trim().toLowerCase();
+      return getActiveSentences().filter(function (item) {
+        if (state.category !== "all" && item.category !== state.category) {
+          return false;
+        }
+        if (state.statusFilter !== "all" && item.status !== state.statusFilter) {
+          return false;
+        }
+        if (q) {
+          const hay = [
+            item.text,
+            item.credit,
+            item.en,
+            item.note,
+            item.variant,
+            item.keywords.join(" ")
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function renderCategories() {
+      const activeList = getActiveSentences();
+      const container = document.getElementById("categoryList");
+      container.innerHTML = "";
+
+      CATEGORIES.forEach(function (cat) {
+        const count = cat.key === "all"
+          ? activeList.length
+          : activeList.filter(function (s) { return s.category === cat.key; }).length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn";
+        btn.setAttribute("aria-pressed", String(state.category === cat.key));
+        btn.innerHTML = "<span>" + escapeHtml(cat.label) + "</span><span class=\"cat-count\">" + count + "</span>";
+        btn.addEventListener("click", function () {
+          state.category = cat.key;
+          renderAll();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStatusFilterButtons() {
+      document.querySelectorAll("[data-status-filter]").forEach(function (btn) {
+        const isMatch = btn.getAttribute("data-status-filter") === state.statusFilter;
+        btn.setAttribute("aria-pressed", String(isMatch));
+      });
+    }
+
+    function renderCards() {
+      const activeList = getActiveSentences();
+      const filtered = getFilteredSentences();
+      const selectedSet = new Set(state.selectedIds);
+
+      document.getElementById("headerStats").textContent =
+        "전체 " + SENTENCES.length + "건 · 남은 문장 " + activeList.length + "건 · 담은 문장 " + state.selectedIds.length + "건";
+      document.getElementById("remainingBadge").textContent =
+        "남은 문장 " + activeList.length + "건 · 현재 표시 " + filtered.length + "건";
+      document.getElementById("skippedCount").textContent = String(state.skippedIds.length);
+      document.getElementById("railTrayCount").textContent = String(state.selectedIds.length);
+      document.getElementById("mobileTrayCount").textContent = String(state.selectedIds.length);
+
+      const grid = document.getElementById("cardGrid");
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "조건에 맞는 문장이 없습니다. 필터나 검색어를 조정해 보세요.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(function (item) {
+        const isSelected = selectedSet.has(item.id);
+        const card = document.createElement("article");
+        card.className = "quote-card" + (isSelected ? " is-selected" : "");
+
+        let topWarningHtml = "";
+        let statusBadgeHtml = "";
+        if (item.status === "unclear") {
+          topWarningHtml =
+            "<div class=\"unclear-strip\">" +
+              "<span>출처 불분명 (확인 필요)</span>" +
+              "<span>" + escapeHtml(item.id) + "</span>" +
+            "</div>";
+          statusBadgeHtml = "";
+        } else {
+          statusBadgeHtml = "<span class=\"status-verified\">✓ 출처 확인</span>";
+        }
+
+        const variantChipHtml = item.variant
+          ? "<span class=\"variant-chip\">다른 번역 있음</span>"
+          : "";
+
+        const kwHtml = item.keywords.map(function (kw) {
+          return "<span class=\"kw-item\">#" + escapeHtml(kw) + "</span>";
+        }).join("");
+
+        card.innerHTML =
+          topWarningHtml +
+          "<div class=\"card-body\">" +
+            "<div class=\"card-meta-top\">" +
+              "<span class=\"cat-tag\">" + escapeHtml(item.categoryLabel) + "</span>" +
+              statusBadgeHtml +
+            "</div>" +
+            "<button type=\"button\" class=\"quote-text-btn\" data-open-detail=\"" + escapeHtml(item.id) + "\">" +
+              escapeHtml(item.text) +
+            "</button>" +
+            "<div class=\"card-subrow\">" +
+              "<span>" + (item.status === "unclear" ? "원출처·작성자 확인 필요" : escapeHtml(item.credit)) + "</span>" +
+              variantChipHtml +
+            "</div>" +
+            "<div class=\"kw-row\">" + kwHtml + "</div>" +
+          "</div>" +
+          "<div class=\"card-actions\">" +
+            "<button type=\"button\" class=\"btn-skip\" data-skip-id=\"" + escapeHtml(item.id) + "\">건너뛰기</button>" +
+            "<button type=\"button\" class=\"btn-select" + (isSelected ? " is-active" : "") + "\" data-select-id=\"" + escapeHtml(item.id) + "\">" +
+              (isSelected ? "담김 (해제)" : "담기") +
+            "</button>" +
+          "</div>";
+
+        card.querySelector("[data-open-detail]").addEventListener("click", function () {
+          openDetailSheet(item.id);
+        });
+
+        card.querySelector("[data-skip-id]").addEventListener("click", function () {
+          skipSentence(item.id);
+        });
+
+        card.querySelector("[data-select-id]").addEventListener("click", function () {
+          toggleSelectSentence(item.id);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTrayContent(containerEl) {
+      containerEl.innerHTML = "";
+      if (state.selectedIds.length === 0) {
+        const div = document.createElement("div");
+        div.className = "detail-box";
+        div.textContent = "아직 담은 문장이 없습니다. 카드에서 담기를 눌러 보관하세요.";
+        containerEl.appendChild(div);
+        return;
+      }
+
+      state.selectedIds.forEach(function (id) {
+        const item = getSentenceById(id);
+        if (!item) return;
+
+        const row = document.createElement("div");
+        row.className = "tray-item";
+
+        const info = document.createElement("div");
+        info.innerHTML =
+          "<div class=\"tray-item-text\">" + escapeHtml(item.text) + "</div>" +
+          "<div class=\"tray-item-meta\">" + escapeHtml(item.categoryLabel) + " · " + escapeHtml(item.credit) + "</div>";
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "btn-remove";
+        rmBtn.textContent = "제거";
+        rmBtn.addEventListener("click", function () {
+          removeSelectedSentence(item.id);
+        });
+
+        row.appendChild(info);
+        row.appendChild(rmBtn);
+        containerEl.appendChild(row);
+      });
+    }
+
+    function renderTray() {
+    var hasItems = state.selectedIds.length > 0;
+    document.querySelectorAll('.right-rail [data-export]').forEach(function (b) {
+      b.disabled = !hasItems;
+      b.style.opacity = hasItems ? '' : '.45';
+      b.style.cursor = hasItems ? '' : 'not-allowed';
+    });
+      renderTrayContent(document.getElementById("railTrayList"));
+      const mobileBody = document.getElementById("traySheetBody");
+      if (document.getElementById("trayBackdrop").classList.contains("is-open")) {
+        renderTraySheetBody(mobileBody);
+      }
+    }
+
+    function renderTraySheetBody(containerEl) {
+      containerEl.innerHTML = "";
+      const listWrap = document.createElement("div");
+      listWrap.className = "tray-list";
+      listWrap.style.maxHeight = "44vh";
+      renderTrayContent(listWrap);
+      containerEl.appendChild(listWrap);
+
+      const exportWrap = document.createElement("div");
+      exportWrap.className = "export-grid";
+      exportWrap.innerHTML =
+        "<button type=\"button\" class=\"export-btn\" data-export=\"txt\">텍스트 복사</button>" +
+        "<button type=\"button\" class=\"export-btn\" data-export=\"json\">JSON 다운로드</button>" +
+        "<button type=\"button\" class=\"export-btn\" data-export=\"csv\">CSV 다운로드</button>" +
+        "<button type=\"button\" class=\"export-btn\" data-export=\"md\">마크다운 복사</button>";
+
+      exportWrap.querySelectorAll("[data-export]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          handleExport(btn.getAttribute("data-export"));
+        });
+      });
+
+      containerEl.appendChild(exportWrap);
+    }
+
+    function skipSentence(id) {
+      if (state.skippedIds.includes(id)) return;
+      state.skippedIds.push(id);
+      state.lastSkippedId = id;
+      saveIdArray(STORAGE_KEYS.skipped, state.skippedIds);
+      renderAll();
+      showToast("문장을 건너뛰었습니다.", {
+        label: "되돌리기",
+        onClick: function () {
+          restoreSkippedSentence(id);
+        }
+      });
+    }
+
+    function restoreSkippedSentence(id) {
+      state.skippedIds = state.skippedIds.filter(function (x) { return x !== id; });
+      saveIdArray(STORAGE_KEYS.skipped, state.skippedIds);
+      renderAll();
+      if (document.getElementById("skippedBackdrop").classList.contains("is-open")) {
+        renderSkippedSheet();
+      }
+      showToast("문장을 목록으로 복원했습니다.");
+    }
+
+    function restoreAllSkipped() {
+      state.skippedIds = [];
+      saveIdArray(STORAGE_KEYS.skipped, state.skippedIds);
+      renderAll();
+      if (document.getElementById("skippedBackdrop").classList.contains("is-open")) {
+        renderSkippedSheet();
+      }
+      showToast("건너뛴 문장을 모두 복원했습니다.");
+    }
+
+    function toggleSelectSentence(id) {
+      if (state.selectedIds.includes(id)) {
+        state.selectedIds = state.selectedIds.filter(function (x) { return x !== id; });
+        saveIdArray(STORAGE_KEYS.selected, state.selectedIds);
+        renderAll();
+        showToast("보관함에서 제거했습니다.");
+      } else {
+        state.selectedIds.push(id);
+        saveIdArray(STORAGE_KEYS.selected, state.selectedIds);
+        renderAll();
+        showToast("보관함에 담았습니다.");
+      }
+    }
+
+    function removeSelectedSentence(id) {
+      state.selectedIds = state.selectedIds.filter(function (x) { return x !== id; });
+      saveIdArray(STORAGE_KEYS.selected, state.selectedIds);
+      renderAll();
+      showToast("보관함에서 제거했습니다.");
+    }
+
+    function clearTray() {
+      if (state.selectedIds.length === 0) return;
+      state.selectedIds = [];
+      saveIdArray(STORAGE_KEYS.selected, state.selectedIds);
+      renderAll();
+      showToast("보관함을 비웠습니다.");
+    }
+
+    function openDetailSheet(id) {
+      const item = getSentenceById(id);
+      if (!item) return;
+      state.activeDetailId = id;
+
+      const body = document.getElementById("detailBody");
+      const statusText = item.status === "unclear" ? "출처 불분명 (확인 필요)" : "출처 확인";
+
+      body.innerHTML =
+        "<div class=\"card-meta-top\">" +
+          "<span class=\"cat-tag\">" + escapeHtml(item.categoryLabel) + " · " + escapeHtml(item.id) + "</span>" +
+          "<span class=\"" + (item.status === "unclear" ? "status-unclear-badge" : "status-verified") + "\">" + escapeHtml(statusText) + "</span>" +
+        "</div>" +
+        "<p class=\"detail-quote\">" + escapeHtml(item.text) + "</p>" +
+        "<div class=\"detail-box\"><div class=\"detail-box-title\">출처 (credit)</div><div class=\"detail-box-content\">" + escapeHtml(item.credit) + "</div></div>" +
+        "<div class=\"detail-box\"><div class=\"detail-box-title\">원문 (en)</div><div class=\"detail-box-content\">" + escapeHtml(item.en || "-") + "</div></div>" +
+        "<div class=\"detail-box\"><div class=\"detail-box-title\">변형 메모 (variant)</div><div class=\"detail-box-content\">" + escapeHtml(item.variant || "-") + "</div></div>" +
+        "<div class=\"detail-box\"><div class=\"detail-box-title\">메모 (note)</div><div class=\"detail-box-content\">" + escapeHtml(item.note || "-") + "</div></div>" +
+        "<div class=\"detail-box\"><div class=\"detail-box-title\">키워드</div><div class=\"detail-box-content\">" + escapeHtml(item.keywords.join(", ")) + "</div></div>";
+
+      openSheet("detailBackdrop", "detailPanel");
+    }
+
+    function openSkippedSheet() {
+      renderSkippedSheet();
+      openSheet("skippedBackdrop", "skippedPanel");
+    }
+
+    function renderSkippedSheet() {
+      const body = document.getElementById("skippedBody");
+      body.innerHTML = "";
+
+      const topBar = document.createElement("div");
+      topBar.className = "grid-toolbar";
+      const restoreAllBtn = document.createElement("button");
+      restoreAllBtn.type = "button";
+      restoreAllBtn.textContent = "전체 복원 (" + state.skippedIds.length + ")";
+      restoreAllBtn.disabled = state.skippedIds.length === 0;
+      restoreAllBtn.addEventListener("click", restoreAllSkipped);
+      topBar.appendChild(document.createElement("span")).textContent = "건너뛴 문장 " + state.skippedIds.length + "건";
+      topBar.appendChild(restoreAllBtn);
+      body.appendChild(topBar);
+
+      if (state.skippedIds.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "detail-box";
+        empty.textContent = "건너뛴 문장이 없습니다.";
+        body.appendChild(empty);
+        return;
+      }
+
+      state.skippedIds.forEach(function (id) {
+        const item = getSentenceById(id);
+        if (!item) return;
+
+        const row = document.createElement("div");
+        row.className = "skipped-row";
+
+        const textWrap = document.createElement("div");
+        textWrap.innerHTML =
+          "<div class=\"tray-item-text\">" + escapeHtml(item.text) + "</div>" +
+          "<div class=\"tray-item-meta\">" + escapeHtml(item.categoryLabel) + " · " + escapeHtml(item.credit) + "</div>";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-remove";
+        btn.textContent = "복원";
+        btn.addEventListener("click", function () {
+          restoreSkippedSentence(item.id);
+        });
+
+        row.appendChild(textWrap);
+        row.appendChild(btn);
+        body.appendChild(row);
+      });
+    }
+
+    function openTraySheet() {
+      renderTraySheetBody(document.getElementById("traySheetBody"));
+      openSheet("trayBackdrop", "trayPanel");
+    }
+
+    function openSheet(backdropId, panelId) {
+      const backdrop = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
+      panel.style.transform = "";
+      panel.style.opacity = "";
+      backdrop.classList.add("is-open");
+      backdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSheet(backdropId, panelId) {
+      const backdrop = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
+      panel.style.transform = "";
+      panel.style.opacity = "";
+      backdrop.classList.remove("is-open");
+      backdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function bindSwipeToClose(panelId, backdropId) {
+      const panel = document.getElementById(panelId);
+      const handle = panel.querySelector(".swipe-handle-bar");
+      let startY = 0;
+      let currentDelta = 0;
+      let dragging = false;
+
+      handle.addEventListener("pointerdown", function (e) {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        startY = e.clientY;
+        currentDelta = 0;
+        panel.style.transition = "none";
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        const dy = e.clientY - startY;
+        currentDelta = dy > 0 ? dy : 0;
+        panel.style.transform = "translateY(" + currentDelta + "px)";
+        panel.style.opacity = String(Math.max(0.4, 1 - currentDelta / 420));
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        panel.style.transition = "transform 0.2s ease, opacity 0.2s ease";
+        if (currentDelta > 90) {
+          closeSheet(backdropId, panelId);
+        } else {
+          panel.style.transform = "";
+          panel.style.opacity = "";
+        }
+        currentDelta = 0;
+      }
+
+      handle.addEventListener("pointerup", endDrag);
+      handle.addEventListener("pointercancel", endDrag);
+
+      document.getElementById(backdropId).addEventListener("click", function (e) {
+        if (e.target.id === backdropId) {
+          closeSheet(backdropId, panelId);
+        }
+      });
+    }
+
+    function getSelectedItems() {
+      return state.selectedIds.map(getSentenceById).filter(Boolean);
+    }
+
+    function handleExport(format) {
+      const items = getSelectedItems();
+      if (items.length === 0) {
+        showToast("추출할 문장이 없습니다. 먼저 문장을 담아주세요.");
+        return;
+      }
+
+      if (format === "txt") {
+        const lines = items.map(function (it, idx) {
+          return (idx + 1) + ". " + it.text + "\n" +
+            "   출처: " + it.credit + " (" + it.status + ")" +
+            (it.en ? "\n   원문: " + it.en : "") +
+            (it.note ? "\n   메모: " + it.note : "") +
+            (it.variant ? "\n   변형: " + it.variant : "");
+        });
+        copyToClipboard(lines.join("\n\n"), "텍스트 형식을 클립보드에 복사했습니다.");
+        return;
+      }
+
+      if (format === "json") {
+        const payload = items.map(function (it) {
+          return {
+            id: it.id,
+            category: it.category,
+            categoryLabel: it.categoryLabel,
+            text: it.text,
+            en: it.en,
+            credit: it.credit,
+            status: it.status,
+            keywords: it.keywords,
+            note: it.note,
+            variant: it.variant
+          };
+        });
+        downloadFile("banjang-selected.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+        showToast("JSON 파일을 다운로드했습니다.");
+        return;
+      }
+
+      if (format === "csv") {
+        const headers = ["id", "category", "categoryLabel", "text", "en", "credit", "status", "keywords", "note", "variant"];
+        const rows = [headers.join(",")];
+        items.forEach(function (it) {
+          const vals = [
+            it.id,
+            it.category,
+            it.categoryLabel,
+            it.text,
+            it.en,
+            it.credit,
+            it.status,
+            it.keywords.join(" | "),
+            it.note,
+            it.variant
+          ].map(csvEscape);
+          rows.push(vals.join(","));
+        });
+        downloadFile("banjang-selected.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+        showToast("CSV 파일을 다운로드했습니다.");
+        return;
+      }
+
+      if (format === "md") {
+        const mdLines = items.map(function (it) {
+          return "### " + it.id + " · " + it.categoryLabel + "\n" +
+            "> " + it.text + "\n\n" +
+            "- 출처: " + it.credit + "\n" +
+            "- 출처 상태: " + it.status + "\n" +
+            "- 키워드: " + it.keywords.join(", ") + "\n" +
+            "- 메모: " + (it.note || "-") + "\n" +
+            "- 변형: " + (it.variant || "-") + "\n" +
+            "- 원문: " + (it.en || "-");
+        });
+        copyToClipboard(mdLines.join("\n\n---\n\n"), "마크다운 형식을 클립보드에 복사했습니다.");
+      }
+    }
+
+    function csvEscape(val) {
+      const str = String(val == null ? "" : val);
+      return "\"" + str.replace(/"/g, "\"\"") + "\"";
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyToClipboard(text, successMessage) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast(successMessage);
+        }).catch(function () {
+          fallbackCopy(text, successMessage);
+        });
+      } else {
+        fallbackCopy(text, successMessage);
+      }
+    }
+
+    function fallbackCopy(text, successMessage) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(successMessage);
+    }
+
+    function showToast(message, action) {
+      const wrap = document.getElementById("toastWrap");
+      wrap.innerHTML = "";
+      const toast = document.createElement("div");
+      toast.className = "toast-item";
+      const span = document.createElement("span");
+      span.textContent = message;
+      toast.appendChild(span);
+
+      if (action && typeof action.onClick === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast-undo-btn";
+        btn.textContent = action.label;
+        btn.addEventListener("click", function () {
+          action.onClick();
+          toast.remove();
+        });
+        toast.appendChild(btn);
+      }
+
+      wrap.appendChild(toast);
+      setTimeout(function () {
+        if (toast.parentElement) {
+          toast.remove();
+        }
+      }, 4500);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderAll() {
+      renderStatusFilterButtons();
+      renderCategories();
+      renderCards();
+      renderTray();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      initTheme();
+
+      document.getElementById("themeToggleBtn").addEventListener("click", function () {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      document.querySelectorAll("[data-status-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.statusFilter = btn.getAttribute("data-status-filter");
+          renderAll();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        state.search = e.target.value;
+        renderCards();
+      });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", function () {
+        state.category = "all";
+        state.statusFilter = "all";
+        state.search = "";
+        document.getElementById("searchInput").value = "";
+        renderAll();
+      });
+
+      document.querySelectorAll(".right-rail [data-export]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          handleExport(btn.getAttribute("data-export"));
+        });
+      });
+
+      document.getElementById("clearTrayBtn").addEventListener("click", clearTray);
+      document.getElementById("openSkippedBtn").addEventListener("click", openSkippedSheet);
+      document.getElementById("openTraySheetBtn").addEventListener("click", openTraySheet);
+
+      document.getElementById("closeDetailBtn").addEventListener("click", function () {
+        closeSheet("detailBackdrop", "detailPanel");
+      });
+      document.getElementById("closeSkippedBtn").addEventListener("click", function () {
+        closeSheet("skippedBackdrop", "skippedPanel");
+      });
+      document.getElementById("closeTraySheetBtn").addEventListener("click", function () {
+        closeSheet("trayBackdrop", "trayPanel");
+      });
+
+      bindSwipeToClose("detailPanel", "detailBackdrop");
+      bindSwipeToClose("skippedPanel", "skippedBackdrop");
+      bindSwipeToClose("trayPanel", "trayBackdrop");
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
