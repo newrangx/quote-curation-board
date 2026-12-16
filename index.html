@@ -1840,6 +1840,12 @@
   ].join("\n");
 
   const sync = { on: false, busy: false, at: null };
+  /* 서버에 한 번이라도 올라간 항목 표시 — 다른 기기에서 지운 것과 이 기기에만 있는 새 기록을 구분한다 */
+  const PUSHED_KEY = {
+    skipped: "qc.pushed.skipped.v1",
+    selected: "qc.pushed.selected.v1",
+    notion: "qc.pushed.notion.v1"
+  };
 
   function sbReq(path, opts) {
     const o = Object.assign({ cache: "no-store" }, opts || {});
@@ -1851,13 +1857,39 @@
     return fetch(SB_URL + "/rest/v1/" + path, o);
   }
 
+  function loadPushed(kind) { return loadArray(PUSHED_KEY[kind]); }
+  function markPushed(kind, id) {
+    const list = loadPushed(kind);
+    if (list.indexOf(id) < 0) { list.push(id); saveArray(PUSHED_KEY[kind], list); }
+  }
+  function unmarkPushed(kind, id) {
+    const list = loadPushed(kind).filter(function (x) { return x !== id; });
+    saveArray(PUSHED_KEY[kind], list);
+  }
+
   function syncPush(kind, id) {
-    if (!sync.on) return;
-    sbReq("qc_state?on_conflict=space,kind,item_id", {
+    if (!sync.on) return Promise.resolve(false);
+    return sbReq("qc_state?on_conflict=space,kind,item_id", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify([{ space: SYNC_SPACE, kind: kind, item_id: id, updated_at: new Date().toISOString() }])
-    }).catch(function () {});
+    }).then(function (r) {
+      if (r.ok) markPushed(kind, id);   // 서버가 받은 항목만 표시한다(전송 실패 시 다음 확인에서 다시 올림)
+      return r.ok;
+    }).catch(function () { return false; });
+  }
+
+  /* 이 기기 목록 ↔ 서버 목록 맞추기
+     · 서버에 있으면 남긴다 · 아직 못 올린 새 기록이면 올린다
+     · 서버에서 사라졌는데 예전에 올렸던 항목이면 다른 기기에서 뺀 것이므로 이 기기에서도 뺀다 */
+  function reconcile(localArr, remoteArr, pushedArr) {
+    const out = [];
+    localArr.forEach(function (id) {
+      if (remoteArr.indexOf(id) >= 0) out.push(id);
+      else if (pushedArr.indexOf(id) < 0) out.push(id);
+    });
+    remoteArr.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+    return out;
   }
 
   function syncDelete(kind, id) {
@@ -1907,9 +1939,11 @@
           }
         });
 
-        state.skipped = mergeIds(state.skipped, remote.skipped);
-        state.selected = mergeIds(state.selected, remote.selected);
-        state.notionIds = mergeIds(state.notionIds, remote.notion);
+        const before = JSON.stringify([state.skipped, state.selected, state.notionIds]);
+        state.skipped = reconcile(state.skipped, remote.skipped, loadPushed("skipped"));
+        state.selected = reconcile(state.selected, remote.selected, loadPushed("selected"));
+        state.notionIds = reconcile(state.notionIds, remote.notion, loadPushed("notion"));
+        const changed = before !== JSON.stringify([state.skipped, state.selected, state.notionIds]);
         saveArray(KEY.skipped, state.skipped);
         saveArray(KEY.selected, state.selected);
         saveArray(KEY_NOTION, state.notionIds);
@@ -1931,22 +1965,17 @@
         state.selected.forEach(function (id) { if (remote.selected.indexOf(id) < 0) syncPush("selected", id); });
         state.notionIds.forEach(function (id) { if (remote.notion.indexOf(id) < 0) syncPush("notion", id); });
         if (!remoteSet) pushSet();
-        render();
+        if (changed) render();
         paintSync();
         return true;
       })
       .catch(function () {
-        sync.on = false; sync.busy = false;
+        sync.on = false; sync.busy = false; sync.failedAt = Date.now();
         paintSync();
         return false;
       });
   }
 
-  function mergeIds(local, remote) {
-    const out = local.slice();
-    remote.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
-    return out;
-  }
 
   function paintSync() {
     const dot = document.querySelector(".dot");
@@ -2552,6 +2581,20 @@
       });
     });
     syncPull();
+    /* 폰에서 담은 것을 PC로 돌아왔을 때 바로 반영한다 */
+    let pollTimer = 0;
+    function quietPull() {
+      if (document.visibilityState === "hidden") return;
+      if (!sync.on) return;
+      syncPull();
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") return;
+      /* 연결 전에는 2분에 한 번만 다시 확인한다(표가 없을 때 요청이 쌓이지 않게) */
+      if (sync.on || !sync.failedAt || Date.now() - sync.failedAt > 120000) syncPull();
+    });
+    pollTimer = setInterval(quietPull, 10000);
+    window.addEventListener("beforeunload", function () { clearInterval(pollTimer); });
   });
 </script>
 </body>
