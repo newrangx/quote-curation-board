@@ -265,6 +265,8 @@
   .act.pick:hover { background: var(--accent-soft); }
   .act.pick.is-on { color: var(--ink-3); font-weight: 600; }
   .act.pick.is-on:hover { color: var(--ink-2); }
+  .act.share.is-on { color: var(--accent-2); font-weight: 700; }
+  .act.share.is-on:hover { background: transparent; color: var(--accent-2); }
 
   .empty {
     grid-column: 1 / -1; padding: 56px 24px; text-align: center;
@@ -1822,7 +1824,7 @@
     "-- 글반장 문장 큐레이터 · 폰/PC 동기화 (Supabase SQL Editor에서 1회 실행)",
     "create table if not exists public.qc_state (",
     "  space text not null default 'newrang',",
-    "  kind text not null,          -- 'skipped' | 'selected' | 'notion' | 'set'",
+    "  kind text not null,          -- 'skipped' | 'selected' | 'notion'(공유함) | 'set'",
     "  item_id text not null,",
     "  updated_at timestamptz not null default now(),",
     "  primary key (space, kind, item_id)",
@@ -2051,7 +2053,7 @@
 
   function actionsHtml(item, tab) {
     const picked = state.selected.indexOf(item.id) >= 0;
-    const notion = state.notionIds.indexOf(item.id) >= 0;
+    const shared = state.notionIds.indexOf(item.id) >= 0;
     let mid = "";
     if (tab === "new") {
       mid = '<button type="button" class="act pick" data-act="pick" data-id="' + item.id + '">담기</button>';
@@ -2064,8 +2066,8 @@
       ? '<button type="button" class="act" data-act="restore" data-id="' + item.id + '">되돌리기</button>'
       : '<button type="button" class="act" data-act="skip" data-id="' + item.id + '">건너뛰기</button>';
     return '<div class="c-acts">' + first + mid +
-      '<button type="button" class="act" data-act="notion" data-id="' + item.id + '">' +
-      (notion ? "노션 ✓" : "노션 추가") + '</button>' +
+      '<button type="button" class="act share' + (shared ? " is-on" : "") + '" data-act="share" data-id="' + item.id + '">' +
+      (shared ? "공유함" : "공유하기") + '</button>' +
       '</div>';
   }
 
@@ -2153,21 +2155,17 @@
     grid.innerHTML = show.length ? show.map(cardHtml).join("") : emptyHtml();
   }
 
-  /* ── 노션 추가 ── */
+  /* ── 공유하기 ── */
+  /* 보관용 페이지(노션) — PC에서 복사한 뒤 바로 열 수 있게 둔다 */
   var NOTION_URL = "https://app.notion.com/p/19a8f27cacbe80708620c1cea79ddfd2";
 
-  function notionDone(id) { return state.notionIds.indexOf(id) >= 0; }
+  /* 공유 여부 표시는 기존 qc_state 'notion' 기록을 그대로 쓴다 — 저장 키·종류 이름은 바꾸지 않는다 */
+  function shareDone(id) { return state.notionIds.indexOf(id) >= 0; }
 
-  function notionText(item) {
+  /* 공유 시트·클립보드에 넘길 문구 — 문장 + 출처 */
+  function shareText(item) {
     var credit = item.status === "unclear" ? (item.credit || "출처 확인 필요") : item.credit;
-    return "[노션 추가] 아래 문장을 이 페이지 최상단에 plain text로 추가해 줘.\n" +
-      NOTION_URL + "\n\n" + item.text + "\n— " + credit;
-  }
-
-  /* 공유 시트에 넘길 문구 — 노션에 그대로 붙여도 되는 문장 + 출처 + 링크 */
-  function notionShareText(item) {
-    var credit = item.status === "unclear" ? (item.credit || "출처 확인 필요") : item.credit;
-    return item.text + "\n— " + credit + "\n" + NOTION_URL;
+    return item.text + "\n— " + credit;
   }
 
   /* 공유 시트를 쓸 수 있는 환경인지 — PC 브라우저는 복사 폴백으로 둔다 */
@@ -2178,38 +2176,52 @@
     return coarse || window.innerWidth <= 820;
   }
 
-  function notionAdd(id) {
-    var item = byId(id);
-    if (!item) return;
-    if (!notionDone(id)) {
-      state.notionIds.push(id);
-      saveArray(KEY_NOTION, state.notionIds);
-      syncPush("notion", id);
-    }
+  function markShared(id) {
+    if (shareDone(id)) return;
+    state.notionIds.push(id);
+    saveArray(KEY_NOTION, state.notionIds);
+    syncPush("notion", id);
+  }
+
+  function afterShare(id) {
+    markShared(id);
     render();
     if (document.getElementById("detailDrawer").classList.contains("is-on")) renderDetail(id);
+  }
 
-    if (canShareSheet()) {
-      /* 모바일·공유 지원 환경: 기본 공유 시트를 바로 띄운다. 사용자가 취소하면 아무 것도 하지 않는다. */
-      try {
-        var p = navigator.share({ title: "글반장 문장 · 노션에 추가", text: notionShareText(item) });
-        if (p && p.catch) {
-          p.catch(function (err) {
-            if (err && err.name === "AbortError") return;
-            copy(notionText(item), "노션에 붙여넣기할 문구가 복사됐어요");
-          });
-        }
-      } catch (err) {
-        if (!err || err.name !== "AbortError") copy(notionText(item), "노션에 붙여넣기할 문구가 복사됐어요");
-      }
-      return;
-    }
-
-    /* 공유 시트가 없는 PC 브라우저: 클립보드에 복사하고 노션 바로 열기 버튼을 함께 띄운다 */
-    copy(notionText(item), "노션에 붙여넣기할 문구가 복사됐어요", {
+  /* 공유 시트가 없는 PC 브라우저: 문장·출처를 클립보드에 복사하고 노션 바로가기를 함께 띄운다 */
+  function copyFallback(item, id) {
+    copy(shareText(item), "문장과 출처를 복사했어요", {
       label: "노션 열기",
       run: function () { window.open(NOTION_URL, "_blank", "noopener"); }
     });
+    afterShare(id);
+  }
+
+  function shareQuote(id) {
+    var item = byId(id);
+    if (!item) return;
+
+    if (!canShareSheet()) {
+      copyFallback(item, id);
+      return;
+    }
+
+    /* 모바일·공유 지원 환경: 기본 공유 시트를 띄우고, 실제로 보냈을 때만 공유함으로 표시한다.
+       사용자가 취소(AbortError)하면 아무 것도 하지 않는다. */
+    try {
+      var p = navigator.share({ title: "글반장 문장", text: shareText(item) });
+      if (p && p.then) {
+        p.then(function () { afterShare(id); }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          copyFallback(item, id);
+        });
+      } else {
+        afterShare(id);
+      }
+    } catch (err) {
+      if (!err || err.name !== "AbortError") copyFallback(item, id);
+    }
   }
 
   /* ── 동작 ── */
@@ -2337,8 +2349,8 @@
           (picked ? "담김 · 빼기" : "담기") + '</button>' +
         '<button type="button" class="act bordered" data-act="' + (skipped ? "restore" : "skip") + '" data-id="' + id + '">' +
           (skipped ? "되돌리기" : "건너뛰기") + '</button>' +
-        '<button type="button" class="act bordered" data-act="notion" data-id="' + id + '">' +
-          (notionDone(id) ? "노션 ✓" : "노션 추가") + '</button>' +
+        '<button type="button" class="act bordered share' + (shareDone(id) ? " is-on" : "") + '" data-act="share" data-id="' + id + '">' +
+          (shareDone(id) ? "공유함" : "공유하기") + '</button>' +
       '</div>';
   }
 
@@ -2512,7 +2524,7 @@
     else if (act === "unpick") unpick(id);
     else if (act === "skip") skip(id);
     else if (act === "restore") restore(id);
-    else if (act === "notion") notionAdd(id);
+    else if (act === "share") shareQuote(id);
     else if (act === "en") toggleEn(id);
     else if (act === "nextSet") nextSet();
     else if (act === "goNew") switchTab("new");

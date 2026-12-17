@@ -1,6 +1,6 @@
 -- 글반장 문장 큐레이션 · 폰/PC 동기화
 -- Supabase 프로젝트 ecwrolumnuajrkqmzeds 의 SQL Editor 에서 한 번 실행하면
--- 담기(selected)·건너뛰기(skipped)·노션 추가(notion) 상태가 기기끼리 같이 저장됩니다.
+-- 담기(selected)·건너뛰기(skipped)·공유함(notion) 상태가 기기끼리 같이 저장됩니다.
 -- 실행 전에는 브라우저 localStorage 에만 저장됩니다.
 
 create table if not exists public.qc_state (
