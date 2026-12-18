@@ -430,7 +430,6 @@
     <nav class="tabs" role="tablist" aria-label="화면 선택">
       <button type="button" role="tab" data-tab="new" aria-selected="true">새 문장 <span class="n" id="numNew">0</span></button>
       <button type="button" role="tab" data-tab="picked" aria-selected="false">담은 문장 <span class="n" id="numPicked">0</span></button>
-      <button type="button" role="tab" data-tab="skipped" aria-selected="false">건너뛴 문장 <span class="n" id="numSkipped">0</span></button>
     </nav>
   </header>
 
@@ -1765,7 +1764,7 @@
     { key: "life", label: "사람·일상 문장" }
   ];
 
-  const TAB_LABEL = { new: "새 문장", picked: "담은 문장", skipped: "건너뛴 문장" };
+  const TAB_LABEL = { new: "새 문장", picked: "담은 문장" };
 
   const KEY = {
     skipped: "banjang_curation_v2_skipped",
@@ -2015,7 +2014,6 @@
 
   function pool() {
     if (state.tab === "picked") return state.selected.map(byId).filter(Boolean);
-    if (state.tab === "skipped") return state.skipped.map(byId).filter(Boolean);
     return unseenOf(currentSet());
   }
 
@@ -2054,17 +2052,10 @@
   function actionsHtml(item, tab) {
     const picked = state.selected.indexOf(item.id) >= 0;
     const shared = state.notionIds.indexOf(item.id) >= 0;
-    let mid = "";
-    if (tab === "new") {
-      mid = '<button type="button" class="act pick" data-act="pick" data-id="' + item.id + '">담기</button>';
-    } else if (tab === "picked") {
-      mid = '<button type="button" class="act pick is-on" data-act="unpick" data-id="' + item.id + '">빼기</button>';
-    } else {
-      mid = '<button type="button" class="act pick" data-act="pick" data-id="' + item.id + '">담기</button>';
-    }
-    const first = tab === "skipped"
-      ? '<button type="button" class="act" data-act="restore" data-id="' + item.id + '">되돌리기</button>'
-      : '<button type="button" class="act" data-act="skip" data-id="' + item.id + '">건너뛰기</button>';
+    const mid = tab === "picked"
+      ? '<button type="button" class="act pick is-on" data-act="unpick" data-id="' + item.id + '">빼기</button>'
+      : '<button type="button" class="act pick" data-act="pick" data-id="' + item.id + '">담기</button>';
+    const first = '<button type="button" class="act" data-act="skip" data-id="' + item.id + '">건너뛰기</button>';
     return '<div class="c-acts">' + first + mid +
       '<button type="button" class="act share' + (shared ? " is-on" : "") + '" data-act="share" data-id="' + item.id + '">' +
       (shared ? "공유함" : "공유하기") + '</button>' +
@@ -2115,9 +2106,6 @@
         '<p class="sub">새 문장에서 ‘담기’를 누르면 이곳에 모입니다.</p>' +
         '<button type="button" class="btn-main" data-act="goNew">새 문장 보기</button></div>';
     }
-    if (state.tab === "skipped") {
-      return '<div class="empty"><p>건너뛴 문장이 없습니다.</p></div>';
-    }
     if (hasFilter()) {
       return '<div class="empty"><p>조건에 맞는 문장이 없습니다.</p>' +
         '<button type="button" class="btn-main" data-act="resetFilter">필터 초기화</button></div>';
@@ -2140,7 +2128,6 @@
       "세트 " + (state.set + 1) + " / " + SETS.length;
     document.getElementById("numNew").textContent = unseen;
     document.getElementById("numPicked").textContent = state.selected.length;
-    document.getElementById("numSkipped").textContent = state.skipped.length;
     document.getElementById("pickedCountBar").textContent = state.selected.length;
 
     document.querySelectorAll("[data-tab]").forEach(function (b) {
@@ -2258,17 +2245,9 @@
     saveArray(KEY.selected, state.selected);
     syncPush("skipped", id);
     syncDelete("selected", id);
+    if (state.detailId === id) hideDrawer();
     render();
-    if (state.detailId === id) renderDetail(id);
-    toast("건너뛰었습니다", { label: "되돌리기", run: function () { restore(id); } });
-  }
-
-  function restore(id) {
-    state.skipped = state.skipped.filter(function (x) { return x !== id; });
-    saveArray(KEY.skipped, state.skipped);
-    syncDelete("skipped", id);
-    render();
-    toast("새 문장으로 되돌렸습니다", null);
+    toast("건너뛰었습니다", null);
   }
 
   function toggleEn(id) {
@@ -2333,7 +2312,6 @@
     if (!item) return;
     state.detailId = id;
     const picked = state.selected.indexOf(id) >= 0;
-    const skipped = state.skipped.indexOf(id) >= 0;
     const box = document.getElementById("detailBody");
     box.innerHTML =
       '<div class="d-tags"><span>' + esc(item.categoryLabel) + " · " + esc(item.id) + '</span>' +
@@ -2347,8 +2325,7 @@
       '<div class="d-acts">' +
         '<button type="button" class="act pick' + (picked ? " is-on" : "") + '" data-act="' + (picked ? "unpick" : "pick") + '" data-id="' + id + '">' +
           (picked ? "담김 · 빼기" : "담기") + '</button>' +
-        '<button type="button" class="act bordered" data-act="' + (skipped ? "restore" : "skip") + '" data-id="' + id + '">' +
-          (skipped ? "되돌리기" : "건너뛰기") + '</button>' +
+        '<button type="button" class="act bordered" data-act="skip" data-id="' + id + '">건너뛰기</button>' +
         '<button type="button" class="act bordered share' + (shareDone(id) ? " is-on" : "") + '" data-act="share" data-id="' + id + '">' +
           (shareDone(id) ? "공유함" : "공유하기") + '</button>' +
       '</div>';
@@ -2523,7 +2500,6 @@
     else if (act === "pick") pick(id);
     else if (act === "unpick") unpick(id);
     else if (act === "skip") skip(id);
-    else if (act === "restore") restore(id);
     else if (act === "share") shareQuote(id);
     else if (act === "en") toggleEn(id);
     else if (act === "nextSet") nextSet();
