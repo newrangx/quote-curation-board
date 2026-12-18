@@ -1772,9 +1772,18 @@
     theme: "banjang_curation_v2_theme",
     en: "banjang_curation_v2_en_open",
     set: "banjang_curation_v2_set",
-    setTs: "banjang_curation_v2_set_ts"
+    setTs: "banjang_curation_v2_set_ts",
+    pendingUnpick: "qc.pending_unpick.selected.v1"
   };
   const KEY_NOTION = "qc.notion.v1";
+
+  /* 첫 버전(3안)이 쓰던 localStorage 키 — 지금 키로 옮겨 와야 예전에 건너뛴 문장이 다시 보이지 않는다 */
+  const LEGACY_KEYS = {
+    skipped: ["banjang_curation_skipped_v1", "geulbanjang.skipped.v1"],
+    selected: ["banjang_curation_selected_v1", "geulbanjang.selected.v1"],
+    theme: ["banjang_curation_theme_v1", "geulbanjang.theme.v1"],
+    pickle: "gb-quote-curator-v1"
+  };
 
   const ALL = SETS.reduce(function (acc, s) { return acc.concat(s.items); }, []);
 
@@ -1788,7 +1797,9 @@
     selected: loadArray(KEY.selected),
     enOpen: new Set(loadArray(KEY.en)),
     notionIds: loadArray(KEY_NOTION),
-    detailId: null
+    pendingUnpick: loadArray(KEY.pendingUnpick),
+    detailId: null,
+    booted: false
   };
 
   function loadArray(key) {
@@ -1809,6 +1820,55 @@
       return isNaN(v) ? fallback : v;
     } catch (e) { return fallback; }
   }
+
+  /* 1차 3안 시절의 저장 키(gemini·muse·pickle)를 지금 키로 합친다.
+     건너뛴 문장은 예전 키에 남아 있어도 다시 보이면 안 되므로 전부 옮기고, 옮긴 예전 키는 지운다. */
+  function migrateLegacyKeys() {
+    function readRaw(key) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+    const valid = {};
+    ALL.forEach(function (it) { valid[it.id] = 1; });
+    const addSkipped = function (list) {
+      (Array.isArray(list) ? list : []).forEach(function (id) {
+        if (typeof id !== "string" || !valid[id]) return;
+        if (state.skipped.indexOf(id) < 0) state.skipped.push(id);
+      });
+    };
+    const addSelected = function (list) {
+      (Array.isArray(list) ? list : []).forEach(function (id) {
+        if (typeof id !== "string" || !valid[id]) return;
+        if (state.selected.indexOf(id) < 0) state.selected.push(id);
+      });
+    };
+    const used = [];
+    LEGACY_KEYS.skipped.forEach(function (k) { const v = readRaw(k); if (v != null) { addSkipped(v); used.push(k); } });
+    LEGACY_KEYS.selected.forEach(function (k) { const v = readRaw(k); if (v != null) { addSelected(v); used.push(k); } });
+    const pk = readRaw(LEGACY_KEYS.pickle);
+    if (pk && typeof pk === "object") {
+      addSkipped(pk.skipped);
+      addSelected(pk.saved);
+      used.push(LEGACY_KEYS.pickle);
+    }
+    let curTheme = null;
+    try { curTheme = localStorage.getItem(KEY.theme); } catch (e) {}
+    if (!curTheme) {
+      for (let i = 0; i < LEGACY_KEYS.theme.length; i++) {
+        let tv = null;
+        try { tv = localStorage.getItem(LEGACY_KEYS.theme[i]); } catch (e) {}
+        if (tv === "dark" || tv === "light") { try { localStorage.setItem(KEY.theme, tv); } catch (e) {} break; }
+      }
+    }
+    // 건너뛴 문장이 담은 문장보다 우선한다
+    const before = JSON.stringify([state.skipped, state.selected]);
+    state.selected = state.selected.filter(function (id) { return state.skipped.indexOf(id) < 0; });
+    if (before !== JSON.stringify([state.skipped, state.selected])) {
+      saveArray(KEY.skipped, state.skipped);
+      saveArray(KEY.selected, state.selected);
+    }
+    used.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  }
+  migrateLegacyKeys();
 
   (function initSet() {
     const saved = readNum(KEY.set, -1);
@@ -1880,7 +1940,7 @@
     }).catch(function () { return false; });
   }
 
-  /* 이 기기 목록 ↔ 서버 목록 맞추기
+  /* 이 기기 목록 ↔ 서버 목록 맞추기 (담은 문장·공유함)
      · 서버에 있으면 남긴다 · 아직 못 올린 새 기록이면 올린다
      · 서버에서 사라졌는데 예전에 올렸던 항목이면 다른 기기에서 뺀 것이므로 이 기기에서도 뺀다 */
   function reconcile(localArr, remoteArr, pushedArr) {
@@ -1893,20 +1953,45 @@
     return out;
   }
 
+  /* 건너뛴 문장은 한 번 기록되면 지워지지 않는다(되돌리기 없음). 이 기기 목록과 서버 목록을 합집합으로만 유지한다 */
+  function unionIds(localArr, remoteArr) {
+    const out = localArr.slice();
+    remoteArr.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+
+  /* 이 기기에서 뺀 담은 문장 — 서버 삭제가 아직 확인되지 않았어도 화면에 되살리지 않도록 따로 기록한다 */
+  function addPendingUnpick(ids) {
+    let touched = false;
+    ids.forEach(function (id) {
+      if (state.pendingUnpick.indexOf(id) < 0) { state.pendingUnpick.push(id); touched = true; }
+    });
+    if (touched) saveArray(KEY.pendingUnpick, state.pendingUnpick);
+  }
+  function removePendingUnpick(ids) {
+    const drop = {};
+    ids.forEach(function (id) { drop[id] = 1; });
+    const next = state.pendingUnpick.filter(function (id) { return !drop[id]; });
+    if (next.length !== state.pendingUnpick.length) {
+      state.pendingUnpick = next;
+      saveArray(KEY.pendingUnpick, state.pendingUnpick);
+    }
+  }
+
   function syncDelete(kind, id) {
-    if (!sync.on) return;
-    sbReq("qc_state?space=eq." + SYNC_SPACE + "&kind=eq." + kind + "&item_id=eq." + encodeURIComponent(id), {
+    if (!sync.on) return Promise.resolve(false);
+    return sbReq("qc_state?space=eq." + SYNC_SPACE + "&kind=eq." + kind + "&item_id=eq." + encodeURIComponent(id), {
       method: "DELETE",
       headers: { Prefer: "return=minimal" }
-    }).catch(function () {});
+    }).then(function (r) { return !!r.ok; }).catch(function () { return false; });
   }
 
   function syncDeleteAll(kind) {
-    if (!sync.on) return;
-    sbReq("qc_state?space=eq." + SYNC_SPACE + "&kind=eq." + kind, {
+    if (!sync.on) return Promise.resolve(false);
+    return sbReq("qc_state?space=eq." + SYNC_SPACE + "&kind=eq." + kind, {
       method: "DELETE",
       headers: { Prefer: "return=minimal" }
-    }).catch(function () {});
+    }).then(function (r) { return !!r.ok; }).catch(function () { return false; });
   }
 
   function pushSet() {
@@ -1923,10 +2008,15 @@
     }).catch(function () {});
   }
 
+  let pullInFlight = null;
+  let pullWanted = false;
+
   function syncPull() {
+    /* 응답이 늦게 도착한 예전 요청이 최신 상태를 덮어쓰지 않도록 한 번에 하나만 돌린다 */
+    if (pullInFlight) { pullWanted = true; return pullInFlight; }
     sync.busy = true;
     paintSync();
-    return sbReq("qc_state?space=eq." + SYNC_SPACE + "&select=kind,item_id,updated_at")
+    pullInFlight = sbReq("qc_state?space=eq." + SYNC_SPACE + "&select=kind,item_id,updated_at")
       .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)); })
       .then(function (rows) {
         const remote = { skipped: [], selected: [], notion: [] };
@@ -1940,11 +2030,41 @@
           }
         });
 
-        const before = JSON.stringify([state.skipped, state.selected, state.notionIds]);
-        state.skipped = reconcile(state.skipped, remote.skipped, loadPushed("skipped"));
-        state.selected = reconcile(state.selected, remote.selected, loadPushed("selected"));
+        const before = JSON.stringify([state.skipped, state.selected, state.notionIds, state.set]);
+
+        /* 건너뛴 문장: 합집합만 쓴다. 서버 응답이 늦거나 일부만 와도 이 기기의 기록을 절대 버리지 않는다 */
+        state.skipped = unionIds(state.skipped, remote.skipped);
+
+        /* 담은 문장: 이 기기에서 뺀 것은 서버에 반영되기 전이라도 화면에 되살리지 않는다 */
+        const pendingMap = {};
+        state.pendingUnpick.forEach(function (id) { pendingMap[id] = 1; });
+        const remoteSelected = remote.selected.filter(function (id) { return !pendingMap[id]; });
+        state.pendingUnpick.slice().forEach(function (id) {
+          if (remote.selected.indexOf(id) >= 0) {
+            syncDelete("selected", id).then(function (ok) { if (ok) removePendingUnpick([id]); });
+          } else if (sync.on) {
+            removePendingUnpick([id]);   // 서버에 이미 없으면 삭제가 끝난 것으로 본다
+          }
+        });
+
+        state.selected = reconcile(state.selected, remoteSelected, loadPushed("selected"));
         state.notionIds = reconcile(state.notionIds, remote.notion, loadPushed("notion"));
-        const changed = before !== JSON.stringify([state.skipped, state.selected, state.notionIds]);
+
+        /* 건너뛴 문장은 담은 문장에 남지 않는다 */
+        const skipMap = {};
+        state.skipped.forEach(function (id) { skipMap[id] = 1; });
+        const overlap = state.selected.filter(function (id) { return skipMap[id]; });
+        if (overlap.length) {
+          state.selected = state.selected.filter(function (id) { return !skipMap[id]; });
+          overlap.forEach(function (id) { addPendingUnpick([id]); syncDelete("selected", id); });
+        }
+
+        /* 서버에서 받은 항목은 이미 올라가 있는 기록이다 — 나중에 다른 기기에서 빼면 이 기기에서도 빼도록 표시해 둔다 */
+        remote.skipped.forEach(function (id) { markPushed("skipped", id); });
+        remoteSelected.forEach(function (id) { markPushed("selected", id); });
+        remote.notion.forEach(function (id) { markPushed("notion", id); });
+
+        const changed = before !== JSON.stringify([state.skipped, state.selected, state.notionIds, state.set]);
         saveArray(KEY.skipped, state.skipped);
         saveArray(KEY.selected, state.selected);
         saveArray(KEY_NOTION, state.notionIds);
@@ -1961,20 +2081,30 @@
           }
         }
 
-        sync.on = true; sync.busy = false; sync.at = Date.now();
-        state.skipped.forEach(function (id) { if (remote.skipped.indexOf(id) < 0) syncPush("skipped", id); });
-        state.selected.forEach(function (id) { if (remote.selected.indexOf(id) < 0) syncPush("selected", id); });
-        state.notionIds.forEach(function (id) { if (remote.notion.indexOf(id) < 0) syncPush("notion", id); });
+        sync.on = true; sync.at = Date.now();
+        /* 이 기기에만 있는 기록은 서버로 올린다 (건너뛴 문장은 서버 목록에 없으면 매번 다시 올려 확인한다) */
+        const rSkip = {}; remote.skipped.forEach(function (id) { rSkip[id] = 1; });
+        const rSel = {}; remoteSelected.forEach(function (id) { rSel[id] = 1; });
+        const rNot = {}; remote.notion.forEach(function (id) { rNot[id] = 1; });
+        state.skipped.forEach(function (id) { if (!rSkip[id]) syncPush("skipped", id); });
+        state.selected.forEach(function (id) { if (!rSel[id]) syncPush("selected", id); });
+        state.notionIds.forEach(function (id) { if (!rNot[id]) syncPush("notion", id); });
         if (!remoteSet) pushSet();
         if (changed) render();
-        paintSync();
         return true;
       })
       .catch(function () {
-        sync.on = false; sync.busy = false; sync.failedAt = Date.now();
-        paintSync();
+        sync.on = false; sync.failedAt = Date.now();
         return false;
+      })
+      .then(function (ok) {
+        sync.busy = false;
+        pullInFlight = null;
+        paintSync();
+        if (pullWanted) { pullWanted = false; if (ok) syncPull(); }
+        return ok;
       });
+    return pullInFlight;
   }
 
 
@@ -2013,7 +2143,10 @@
   const currentSet = () => SETS[state.set] || SETS[0];
 
   function pool() {
-    if (state.tab === "picked") return state.selected.map(byId).filter(Boolean);
+    if (state.tab === "picked") {
+      const skip = new Set(state.skipped);
+      return state.selected.map(byId).filter(function (it) { return it && !skip.has(it.id); });
+    }
     return unseenOf(currentSet());
   }
 
@@ -2139,6 +2272,11 @@
 
     const show = viewItems();
     const grid = document.getElementById("grid");
+    if (!state.booted) {
+      /* 첫 동기화 전에는 카드를 그리지 않는다 — 저장소가 빈 기기에서 이미 건너뛴 문장이 잠깐이라도 보이지 않게 */
+      grid.innerHTML = '<div class="empty"><p>문장을 불러오는 중입니다.</p></div>';
+      return;
+    }
     grid.innerHTML = show.length ? show.map(cardHtml).join("") : emptyHtml();
   }
 
@@ -2214,12 +2352,12 @@
   /* ── 동작 ── */
   function pick(id) {
     if (state.selected.indexOf(id) >= 0) return;
+    /* 건너뛴 문장은 되돌리지 않는다 */
+    if (state.skipped.indexOf(id) >= 0) return;
     state.selected.push(id);
-    state.skipped = state.skipped.filter(function (x) { return x !== id; });
     saveArray(KEY.selected, state.selected);
-    saveArray(KEY.skipped, state.skipped);
+    removePendingUnpick([id]);
     syncPush("selected", id);
-    syncDelete("skipped", id);
     render();
     if (state.detailId === id) renderDetail(id);
     toast("담았습니다 · 담은 문장에서 볼 수 있습니다", {
@@ -2231,7 +2369,8 @@
   function unpick(id) {
     state.selected = state.selected.filter(function (x) { return x !== id; });
     saveArray(KEY.selected, state.selected);
-    syncDelete("selected", id);
+    addPendingUnpick([id]);
+    syncDelete("selected", id).then(function (ok) { if (ok) removePendingUnpick([id]); });
     render();
     if (state.detailId === id) renderDetail(id);
     toast("담은 문장에서 뺐습니다 · 새 문장으로 돌아갑니다", null);
@@ -2240,11 +2379,15 @@
   function skip(id) {
     if (state.skipped.indexOf(id) >= 0) return;
     state.skipped.push(id);
-    state.selected = state.selected.filter(function (x) { return x !== id; });
+    const wasSelected = state.selected.indexOf(id) >= 0;
+    if (wasSelected) {
+      state.selected = state.selected.filter(function (x) { return x !== id; });
+      saveArray(KEY.selected, state.selected);
+      addPendingUnpick([id]);
+    }
     saveArray(KEY.skipped, state.skipped);
-    saveArray(KEY.selected, state.selected);
     syncPush("skipped", id);
-    syncDelete("selected", id);
+    if (wasSelected) syncDelete("selected", id).then(function (ok) { if (ok) removePendingUnpick([id]); });
     if (state.detailId === id) hideDrawer();
     render();
     toast("건너뛰었습니다", null);
@@ -2506,9 +2649,11 @@
     else if (act === "goNew") switchTab("new");
     else if (act === "resetFilter") resetFilter();
     else if (act === "clearPicked") {
+      const gone = state.selected.slice();
       state.selected = [];
       saveArray(KEY.selected, state.selected);
-      syncDeleteAll("selected");
+      addPendingUnpick(gone);
+      syncDeleteAll("selected").then(function (ok) { if (ok) removePendingUnpick(gone); });
       render();
       toast("담은 문장을 비웠습니다.", null);
     }
@@ -2583,6 +2728,16 @@
     bindDrag();
     render();
 
+    /* 첫 동기화가 끝나기 전에는 카드를 그리지 않는다 (render 안에서 로딩 문구만 표시) */
+    let booted = false;
+    function finishBoot() {
+      if (booted) return;
+      booted = true;
+      state.booted = true;
+      render();
+    }
+    setTimeout(finishBoot, 3500);   // 연결이 아주 느릴 때를 위한 상한
+
     /* 동기화 UI */
     const syncDlg = document.getElementById("syncDlg");
     document.getElementById("syncSql").textContent = SYNC_SQL;
@@ -2600,7 +2755,7 @@
         if (ok) syncDlg.close();
       });
     });
-    syncPull();
+    syncPull().then(finishBoot);
     /* 폰에서 담은 것을 PC로 돌아왔을 때 바로 반영한다 */
     let pollTimer = 0;
     function quietPull() {
