@@ -494,7 +494,7 @@
       "id": "s5-04",
       "cat": "global",
       "text": "살아야 할 이유가 있는 사람은 거의 어떤 ‘어떻게’도 견딘다.",
-      "en": "Whether you think you can, or you think you can't — you're right.",
+      "en": "He who has a why to live can bear almost any how.",
       "credit": "프리드리히 니체 · 『우상의 황혼』",
       "status": "verified",
       "kw": [
@@ -554,6 +554,567 @@
         "비움"
       ],
       "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    }
+  ],
+  "6": [
+    {
+      "id": "s6-01",
+      "cat": "book",
+      "text": "아름다움이 세상을 구원할 것이다.",
+      "credit": "『백치』 · 표도르 도스토옙스키",
+      "status": "verified",
+      "kw": [
+        "아름다움",
+        "구원"
+      ],
+      "note": "1869년 발표. 미시킨 공작이 한 말로 이폴리트가 인용하는 대목(3부 5장). ‘미가 세상을 구원한다’로도 옮긴다.",
+      "variant": "번역에 따라 ‘아름다움이 세상을 구원하리라’로도 유통."
+    },
+    {
+      "id": "s6-02",
+      "cat": "book",
+      "text": "세상은 모든 사람을 부수지만, 그 뒤에 많은 사람이 부서진 자리에서 더 강해진다.",
+      "credit": "『무기여 잘 있거라』 · 어니스트 헤밍웨이",
+      "status": "verified",
+      "kw": [
+        "상처",
+        "회복"
+      ],
+      "note": "1929년 발표. ‘세상은 모든 사람을 부순다’로도 옮긴다.",
+      "variant": ""
+    },
+    {
+      "id": "s6-03",
+      "cat": "book",
+      "text": "까마득한 날에 하늘이 처음 열리고 어디 닭 우는 소리 들렸으랴.",
+      "credit": "이육사 · 「광야」",
+      "status": "verified",
+      "kw": [
+        "광야",
+        "겨레"
+      ],
+      "note": "이육사의 유고시. 1945년 12월 17일 『자유신문』에 처음 공개됐다.",
+      "variant": ""
+    },
+    {
+      "id": "s6-04",
+      "cat": "book",
+      "text": "모든 동물은 평등하다. 그러나 어떤 동물은 다른 동물보다 더 평등하다.",
+      "credit": "『동물농장』 · 조지 오웰",
+      "status": "verified",
+      "kw": [
+        "평등",
+        "풍자"
+      ],
+      "note": "1945년 발표. 돼지들이 내건 계명이 바뀐 뒤의 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-05",
+      "cat": "author",
+      "text": "우리가 삶의 의미를 묻는 것이 아니라, 삶이 우리에게 던지는 질문에 우리가 대답해야 한다.",
+      "credit": "빅터 프랭클 · 『죽음의 수용소에서』",
+      "status": "verified",
+      "kw": [
+        "의미",
+        "삶"
+      ],
+      "note": "1946년 발표. 삶이 던지는 질문에 답하라는 의미치료의 핵심 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-06",
+      "cat": "author",
+      "text": "어린아이의 사랑은 ‘나는 사랑받기 때문에 사랑한다’이고, 어른의 사랑은 ‘나는 사랑하기 때문에 사랑받는다’이다.",
+      "credit": "에리히 프롬 · 『사랑의 기술』",
+      "status": "verified",
+      "kw": [
+        "사랑",
+        "성숙"
+      ],
+      "note": "1956년 발표. 어린아이의 사랑과 어른의 사랑을 가르는 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-07",
+      "cat": "author",
+      "text": "내 머리 위의 별이 빛나는 하늘과 내 마음속의 도덕 법칙, 이 두 가지는 내 마음을 늘 새로운 경외심으로 채운다.",
+      "credit": "이마누엘 칸트 · 『실천이성비판』",
+      "status": "verified",
+      "kw": [
+        "경외",
+        "도덕"
+      ],
+      "note": "1788년 발표. 결론부의 문장. 원문은 ‘내 위의 별이 빛나는 하늘과 내 안의 도덕 법칙’.",
+      "variant": ""
+    },
+    {
+      "id": "s6-08",
+      "cat": "global",
+      "text": "어둠은 어둠을 몰아낼 수 없다. 오직 빛만이 그러할 수 있다. 미움은 미움을 몰아낼 수 없다. 오직 사랑만이 그러할 수 있다.",
+      "en": "Darkness cannot drive out darkness; only light can do that. Hate cannot drive out hate; only love can do that.",
+      "credit": "마틴 루터 킹 주니어 · 『Strength to Love』(1963)",
+      "status": "verified",
+      "kw": [
+        "빛",
+        "사랑"
+      ],
+      "note": "1963년 설교집 『Strength to Love』에 실린 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-09",
+      "cat": "global",
+      "text": "용기는 두려움이 없는 것이 아니라, 두려움을 이겨내는 능력이다.",
+      "en": "I learned that courage was not the absence of fear, but the triumph over it.",
+      "credit": "넬슨 만델라 · 『Long Walk to Freedom』(1994)",
+      "status": "verified",
+      "kw": [
+        "용기",
+        "두려움"
+      ],
+      "note": "1994년 자서전 『Long Walk to Freedom』의 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-10",
+      "cat": "global",
+      "text": "나는 오래전부터 천국을 도서관의 모습으로 상상해 왔다.",
+      "en": "I have always imagined that Paradise will be a kind of library.",
+      "credit": "호르헤 루이스 보르헤스 · 시 「선물들」",
+      "status": "verified",
+      "kw": [
+        "책",
+        "천국"
+      ],
+      "note": "1960년 시 「선물들(Poema de los dones)」. 스페인어 원문은 ‘천국을 도서관의 형태로 상상했다’는 구절.",
+      "variant": ""
+    },
+    {
+      "id": "s6-11",
+      "cat": "life",
+      "text": "일에서 가장 고마운 사람은 잘해 줘서 기억나는 사람이 아니라, 내가 틀렸을 때 바로 말해 주는 사람이다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "일",
+        "동료"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-12",
+      "cat": "life",
+      "text": "마흔이 지나면 친구는 늘리는 일보다, 꾸준히 안부 묻는 사람 몇 명을 지키는 일이 중요해진다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "친구",
+        "마흔"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-13",
+      "cat": "life",
+      "text": "좋은 부모가 되려고 애쓰다 보면 정작 아이가 무슨 걱정을 하는지는 놓친다. 오늘 하루 어땠는지 묻는 것으로 충분할 때가 많다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "부모",
+        "아이"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s6-14",
+      "cat": "sns",
+      "text": "누군가를 이해한다는 건, 그 사람의 사정을 다 알게 되는 게 아니라 모르는 채로 편들어 주는 일이다.",
+      "credit": "출처 불분명 (확인 필요)",
+      "status": "unclear",
+      "kw": [
+        "이해",
+        "관계"
+      ],
+      "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+      "variant": ""
+    }
+  ],
+  "7": [
+    {
+      "id": "s7-01",
+      "cat": "book",
+      "text": "내가 나비의 꿈을 꾼 것인지, 나비가 나의 꿈을 꾸는 것인지 알지 못하겠다.",
+      "credit": "『장자』 · 「제물론」",
+      "status": "verified",
+      "kw": [
+        "꿈",
+        "나비"
+      ],
+      "note": "제물론 ‘호접몽(胡蝶夢)’의 결구. ‘내가 나비인지 나비가 나인지’로도 옮긴다.",
+      "variant": ""
+    },
+    {
+      "id": "s7-02",
+      "cat": "book",
+      "text": "별 하나에 추억과 별 하나에 사랑과 별 하나에 쓸쓸함과",
+      "credit": "윤동주 · 「별 헤는 밤」",
+      "status": "verified",
+      "kw": [
+        "별",
+        "추억"
+      ],
+      "note": "1941년작. 시집 『하늘과 바람과 별과 시』(1948)에 실렸다.",
+      "variant": ""
+    },
+    {
+      "id": "s7-03",
+      "cat": "book",
+      "text": "님은 갔습니다. 아아, 사랑하는 나의 님은 갔습니다.",
+      "credit": "한용운 · 「님의 침묵」",
+      "status": "verified",
+      "kw": [
+        "이별",
+        "님"
+      ],
+      "note": "1926년 시집 『님의 침묵』의 첫 연.",
+      "variant": ""
+    },
+    {
+      "id": "s7-04",
+      "cat": "book",
+      "text": "원고는 타지 않는다.",
+      "credit": "『마스터와 마가리타』 · 미하일 불가코프",
+      "status": "verified",
+      "kw": [
+        "원고",
+        "불멸"
+      ],
+      "note": "1928~1940년에 쓰여 1966~67년에 발표된 소설. 악마 볼란드의 말.",
+      "variant": ""
+    },
+    {
+      "id": "s7-05",
+      "cat": "author",
+      "text": "인생은 고통과 권태 사이를 오가는 시계추와 같다.",
+      "credit": "아르투어 쇼펜하우어 · 『의지와 표상으로서의 세계』",
+      "status": "verified",
+      "kw": [
+        "인생",
+        "권태"
+      ],
+      "note": "1819년 발표. ‘인생은 고통과 권태 사이를 오가는 시계추’라는 유명한 비유.",
+      "variant": ""
+    },
+    {
+      "id": "s7-06",
+      "cat": "author",
+      "text": "인간의 모든 지혜는 ‘기다리라, 희망하라’ 이 두 단어에 담겨 있다.",
+      "credit": "알렉상드르 뒤마 · 『몬테크리스토 백작』",
+      "status": "verified",
+      "kw": [
+        "기다림",
+        "희망"
+      ],
+      "note": "1844년 발표. 소설의 마지막 문장 ‘기다리라, 그리고 희망하라’를 옮긴 것.",
+      "variant": ""
+    },
+    {
+      "id": "s7-07",
+      "cat": "author",
+      "text": "가장 좋은 복수는 상대방처럼 되지 않는 것이다.",
+      "credit": "마르쿠스 아우렐리우스 · 『명상록』",
+      "status": "verified",
+      "kw": [
+        "복수",
+        "품위"
+      ],
+      "note": "6권 6절. ‘가장 좋은 복수는 그들과 닮지 않는 것’으로도 옮긴다.",
+      "variant": ""
+    },
+    {
+      "id": "s7-08",
+      "cat": "global",
+      "text": "당신의 동의 없이는 아무도 당신을 열등하게 만들 수 없다.",
+      "en": "No one can make you feel inferior without your consent.",
+      "credit": "엘리너 루스벨트 (원출처 확인 필요)",
+      "status": "unclear",
+      "kw": [
+        "존엄",
+        "동의"
+      ],
+      "note": "1935년 백악관 기자회견 발언을 바탕으로 1940년 『Reader’s Digest』에 이 문장이 실렸다. 루스벨트가 직접 이 문장을 쓴 기록은 확인되지 않음.",
+      "variant": "‘아무도 당신의 동의 없이 당신을 열등감 느끼게 할 수 없다’로도 유통."
+    },
+    {
+      "id": "s7-09",
+      "cat": "global",
+      "text": "인생은 우리가 산 것이 아니라, 기억하는 것이며, 그 기억을 어떻게 되새겨 이야기하느냐이다.",
+      "en": "Life is not what one lived, but what one remembers and how one remembers it in order to recount it.",
+      "credit": "가브리엘 가르시아 마르케스 · 『살기 위해 이야기하다』(2002)",
+      "status": "verified",
+      "kw": [
+        "기억",
+        "인생"
+      ],
+      "note": "2002년 회고록 『살기 위해 이야기하다(Living to Tell the Tale)』의 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s7-10",
+      "cat": "global",
+      "text": "약한 자는 결코 용서하지 못한다. 용서는 강한 자의 덕목이다.",
+      "en": "The weak can never forgive. Forgiveness is the attribute of the strong.",
+      "credit": "마하트마 간디 · 『Young India』(1931)",
+      "status": "verified",
+      "kw": [
+        "용서",
+        "강함"
+      ],
+      "note": "1931년 3월 26일 카라치 기자회견. 『Young India』 1931년 4월 2일자에 실렸다.",
+      "variant": ""
+    },
+    {
+      "id": "s7-11",
+      "cat": "life",
+      "text": "사십 대의 피로는 잠으로 풀리지 않는다. 해야 할 일 목록에서 한두 개를 덜어내야 풀린다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "피로",
+        "우선순위"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s7-12",
+      "cat": "life",
+      "text": "단골이 되는 건 맛 때문만이 아니다. 내 사정을 묻지 않고 반갑게 맞아 주는 사람이 있기 때문이다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "단골",
+        "사람"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s7-13",
+      "cat": "life",
+      "text": "실수는 빨리 인정할수록 작아진다. 하루 미루면 변명이 되고, 한 달 미루면 관계가 된다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "실수",
+        "관계"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s7-14",
+      "cat": "sns",
+      "text": "다 잘해 주는 사람보다, 내가 싫은 건 싫다고 말해 주는 사람이 오래 간다.",
+      "credit": "출처 불분명 (확인 필요)",
+      "status": "unclear",
+      "kw": [
+        "관계",
+        "솔직함"
+      ],
+      "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
+      "variant": ""
+    }
+  ],
+  "8": [
+    {
+      "id": "s8-01",
+      "cat": "book",
+      "text": "모란이 피기까지는 나는 아직 나의 봄을 기다리고 있을 테요.",
+      "credit": "김영랑 · 「모란이 피기까지는」",
+      "status": "verified",
+      "kw": [
+        "기다림",
+        "봄"
+      ],
+      "note": "1934년 4월 『문학』 3호에 발표. 『영랑시집』(1935)에 수록됐다.",
+      "variant": ""
+    },
+    {
+      "id": "s8-02",
+      "cat": "book",
+      "text": "넓은 벌 동쪽 끝으로 옛이야기 지줄대는 실개천이 휘돌아 나가고",
+      "credit": "정지용 · 「향수」",
+      "status": "verified",
+      "kw": [
+        "고향",
+        "그리움"
+      ],
+      "note": "1923년에 쓰고 1927년 3월 『조선지광』 65호에 발표한 시의 첫 구절.",
+      "variant": ""
+    },
+    {
+      "id": "s8-03",
+      "cat": "book",
+      "text": "지식은 전달될 수 있지만, 지혜는 전달될 수 없다.",
+      "credit": "『싯다르타』 · 헤르만 헤세",
+      "status": "verified",
+      "kw": [
+        "지혜",
+        "배움"
+      ],
+      "note": "1922년 발표. 고빈다와의 마지막 대화.",
+      "variant": ""
+    },
+    {
+      "id": "s8-04",
+      "cat": "book",
+      "text": "장미는 다른 이름으로 불려도 향기는 그대로다.",
+      "credit": "『로미오와 줄리엣』 · 윌리엄 셰익스피어",
+      "status": "verified",
+      "kw": [
+        "이름",
+        "본질"
+      ],
+      "note": "2막 2장 줄리엣의 대사. 원문 “That which we call a rose by any other name would smell as sweet.”",
+      "variant": ""
+    },
+    {
+      "id": "s8-05",
+      "cat": "author",
+      "text": "세 사람이 길을 가면 그중에 반드시 내 스승이 있다.",
+      "credit": "공자 · 『논어』 「술이편」",
+      "status": "verified",
+      "kw": [
+        "배움",
+        "스승"
+      ],
+      "note": "술이편 ‘삼인행 필유아사언(三人行 必有我師焉)’. ‘세 사람이 가면 반드시 스승이 있다’로도 옮긴다.",
+      "variant": ""
+    },
+    {
+      "id": "s8-06",
+      "cat": "author",
+      "text": "우리는 탐험을 멈추지 않을 것이다. 모든 탐험의 끝은 출발한 곳에 도착해, 그곳을 처음으로 아는 것이다.",
+      "credit": "T. S. 엘리엇 · 「작은 기딩」",
+      "status": "verified",
+      "kw": [
+        "탐험",
+        "출발"
+      ],
+      "note": "1942년 시 「작은 기딩(Little Gidding)」. 『네 사중주』에 수록됐다.",
+      "variant": ""
+    },
+    {
+      "id": "s8-07",
+      "cat": "author",
+      "text": "산은 산이요, 물은 물이요.",
+      "credit": "성철 스님 · 1981년 종정 추대 법어",
+      "status": "verified",
+      "kw": [
+        "산",
+        "깨달음"
+      ],
+      "note": "1981년 1월 20일 조계종 종정 추대에 즈음해 해인사에서 내린 법어. ‘산은 산이요 물은 물이로다’로 전한다.",
+      "variant": ""
+    },
+    {
+      "id": "s8-08",
+      "cat": "global",
+      "text": "우리는 모두 시궁창에 있지만, 그중 몇몇은 별을 보고 있다.",
+      "en": "We are all in the gutter, but some of us are looking at the stars.",
+      "credit": "오스카 와일드 · 『레이디 윈더미어의 부채』(1892)",
+      "status": "verified",
+      "kw": [
+        "별",
+        "희망"
+      ],
+      "note": "1892년 희곡 『레이디 윈더미어의 부채』의 대사.",
+      "variant": ""
+    },
+    {
+      "id": "s8-09",
+      "cat": "global",
+      "text": "세상은 고통으로 가득하지만, 그 고통을 극복하는 일도 가득하다.",
+      "en": "Although the world is full of suffering, it is full also of the overcoming of it.",
+      "credit": "헬렌 켈러 · 『Optimism』(1903)",
+      "status": "verified",
+      "kw": [
+        "고통",
+        "극복"
+      ],
+      "note": "1903년 에세이 『Optimism』의 문장. ‘세상은 고난으로 가득하지만 그것을 극복하는 일도 가득하다’로도 옮긴다.",
+      "variant": ""
+    },
+    {
+      "id": "s8-10",
+      "cat": "global",
+      "text": "시도하라. 실패하라. 다시 시도하라. 더 나은 방식으로 실패하라.",
+      "en": "Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.",
+      "credit": "새뮤얼 베케트 · 『Worstward Ho』(1983)",
+      "status": "verified",
+      "kw": [
+        "실패",
+        "시도"
+      ],
+      "note": "1983년 산문 『Worstward Ho』의 마지막 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s8-11",
+      "cat": "life",
+      "text": "월급이 오르면 삶이 편해질 줄 알았다. 삶을 편하게 만든 건 소비를 줄이고, 비교를 멈춘 것이었다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "소비",
+        "비교"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s8-12",
+      "cat": "life",
+      "text": "나이는 몸이 아니라 약속을 줄이는 방식으로 온다. 그래도 만나고 싶은 사람이 남아 있으면 아직 괜찮다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "나이",
+        "관계"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s8-13",
+      "cat": "life",
+      "text": "부모님이 건강하실 때는 안부 전화가 숙제처럼 느껴질 때도 있다. 그런데 그 전화를 못 하게 되는 날이 반드시 온다.",
+      "credit": "글반장 편집부 · 신규 작성",
+      "status": "verified",
+      "kw": [
+        "부모",
+        "안부"
+      ],
+      "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
+      "variant": ""
+    },
+    {
+      "id": "s8-14",
+      "cat": "sns",
+      "text": "기억에 남는 선물은 비싼 것이 아니라, 내가 한 말을 기억했다는 증거다.",
+      "credit": "출처 불분명 (확인 필요)",
+      "status": "unclear",
+      "kw": [
+        "선물",
+        "기억"
+      ],
+      "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
       "variant": ""
     }
   ]
