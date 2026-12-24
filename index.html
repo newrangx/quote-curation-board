@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>글반장 문장 큐레이터</title>
+<meta name="robots" content="noindex, nofollow" />
+<title>글반장 SNS 인기글 큐레이터</title>
 <meta name="theme-color" content="#F5F6F7" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -16,7 +17,6 @@
     --ink-3: #8A9299;
     --line: #E7E9EC;
     --line-2: #DCE0E4;
-    /* 포인트 = 글반장 문장 아카이브와 같은 딥 그린. 면으로 칠하지 않고 글자·밑줄에만 쓴다 */
     --accent: #0C644B;
     --accent-2: #0C644B;
     --accent-soft: rgba(12, 100, 75, .07);
@@ -58,8 +58,9 @@
   }
 
   body.is-locked { overflow: hidden; }
-  button, input, select { font-family: inherit; color: inherit; }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
   button { cursor: pointer; }
+  a { color: inherit; }
   :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 
   .sr-only {
@@ -68,10 +69,7 @@
   }
 
   /* ── 상단 ─────────────────────────────────────────── */
-  .hd {
-    position: sticky; top: 0; z-index: 30;
-    background: var(--bg); border-bottom: 1px solid var(--line);
-  }
+  .hd { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
 
   .hd-in {
     max-width: 1360px; margin: 0 auto; padding: 14px 24px 0;
@@ -79,13 +77,8 @@
   }
 
   .hd-brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-
-  .hd-brand h1 {
-    margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.025em;
-    white-space: nowrap;
-  }
-
-  .hd-sub { font-size: 13px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+  .hd-brand h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.025em; white-space: nowrap; }
+  .hd-sub { font-size: 13px; font-weight: 600; color: var(--ink-3); }
 
   .hd-acts { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 
@@ -112,39 +105,29 @@
   .dot[data-s="wait"] { animation: pulse 1.1s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .25; } }
 
-  .tabs {
-    max-width: 1360px; margin: 0 auto; padding: 2px 24px 0;
-    display: flex; gap: 22px;
-  }
-
-  .tabs button {
+  /* 플랫폼 탭 */
+  .ptabs { max-width: 1360px; margin: 0 auto; padding: 2px 24px 0; display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+  .ptabs::-webkit-scrollbar { display: none; }
+  .ptabs button {
     min-height: 44px; padding: 0; border: 0; background: transparent; border-radius: 0;
     color: var(--ink-3); font-size: 15px; font-weight: 700; letter-spacing: -.015em;
-    position: relative;
+    position: relative; white-space: nowrap; flex: none;
   }
-  .tabs button .n {
-    font-size: 13px; font-weight: 700; color: var(--ink-3);
-    margin-left: 5px; font-variant-numeric: tabular-nums;
-  }
-  .tabs button:hover { color: var(--ink-2); }
-  .tabs button[aria-selected="true"] { color: var(--ink); }
-  .tabs button[aria-selected="true"] .n { color: var(--accent-2); }
-  .tabs button[aria-selected="true"]::after {
+  .ptabs button .n { font-size: 13px; font-weight: 700; color: var(--ink-3); margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .ptabs button:hover { color: var(--ink-2); }
+  .ptabs button[aria-selected="true"] { color: var(--ink); }
+  .ptabs button[aria-selected="true"] .n { color: var(--accent-2); }
+  .ptabs button[aria-selected="true"]::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
     background: var(--accent); border-radius: 2px 2px 0 0;
   }
 
-  /* ── 필터 줄 ──────────────────────────────────────── */
+  /* ── 도구 줄 ─────────────────────────────────────── */
   .tools { background: var(--bg); border-bottom: 1px solid var(--line); }
-
-  .tools-in {
-    max-width: 1360px; margin: 0 auto; padding: 10px 24px;
-    display: flex; align-items: center; gap: 12px;
-  }
+  .tools-in { max-width: 1360px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 12px; }
 
   .chips { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
   .chips::-webkit-scrollbar { display: none; }
-
   .chip {
     min-height: 34px; padding: 0 11px; border: 1px solid transparent; border-radius: 999px;
     background: transparent; color: var(--ink-2);
@@ -152,154 +135,114 @@
   }
   .chip:hover { color: var(--ink); }
   .chip .c { color: var(--ink-3); margin-left: 5px; font-variant-numeric: tabular-nums; }
-  .chip[aria-pressed="true"] {
-    background: var(--surface); border-color: var(--line-2); color: var(--ink);
-  }
+  .chip[aria-pressed="true"] { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
 
   .tools-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
 
-  .status-sel {
-    min-height: 36px; max-width: 130px; padding: 0 8px;
-    border: 1px solid var(--line); border-radius: 8px;
+  .sel {
+    min-height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--surface); color: var(--ink-2); font-size: 13.5px; font-weight: 600;
   }
-
   .search {
     width: 210px; min-height: 36px; padding: 0 12px;
-    border: 1px solid var(--line); border-radius: 8px;
-    background: var(--surface); font-size: 14px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px;
   }
   .search::placeholder { color: var(--ink-3); }
-
-  .linkish {
-    border: 0; background: transparent; color: var(--ink-3);
-    min-height: 36px; padding: 0 4px; font-size: 13px; font-weight: 600; text-decoration: underline;
-  }
+  .linkish { border: 0; background: transparent; color: var(--ink-3); min-height: 36px; padding: 0 4px; font-size: 13px; font-weight: 600; text-decoration: underline; }
 
   /* ── 본문 ─────────────────────────────────────────── */
-  .main { max-width: 1360px; margin: 0 auto; padding: 18px 24px 72px; }
+  .main { max-width: 1360px; margin: 0 auto; padding: 16px 24px 72px; }
 
-  .btn-main.is-empty { background: var(--surface-2); color: var(--ink-3); }
-  .btn-main.is-empty:hover { background: var(--surface-2); }
-
-  .picked-bar {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 0 0 14px; margin-bottom: 4px;
-  }
-  .picked-bar .pb-text { font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
-  .picked-bar .pb-text b { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .pb-acts { margin-left: auto; display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
-  .tbtn {
-    min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent;
-    color: var(--ink-2); font-size: 13px; font-weight: 600;
-  }
-  .tbtn:hover { background: var(--surface-2); color: var(--ink); }
-  .tbtn.danger:hover { color: #A33B2E; }
-  html[data-theme="dark"] .tbtn.danger:hover { color: #E8836F; }
-
-  /* 세트 위치 · 남은 새 문장 */
-  .setbar {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    padding: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--ink-3);
+  .summary {
+    display: flex; align-items: baseline; gap: 6px 14px; flex-wrap: wrap;
+    padding: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
-  .setbar .sb-set { color: var(--ink); font-weight: 700; }
-  .setbar .sb-dot { color: var(--line-2); }
-  .setbar .sb-left b { color: var(--ink-2); font-weight: 700; }
-  .setbar.is-done .sb-left { color: var(--accent-2); font-weight: 700; }
+  .summary b { color: var(--ink-2); font-weight: 700; }
+  .summary .sum-note { flex-basis: 100%; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
 
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
   .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    display: flex; flex-direction: column;
-    transition: border-color .15s ease, background-color .15s ease;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    display: flex; flex-direction: column; min-width: 0;
+    transition: border-color .15s ease, background-color .15s ease, opacity .15s ease;
   }
   .card:hover { border-color: var(--line-2); }
-  .card.is-picked { background: var(--pick-bg); }
+  .card.is-adopt { background: var(--pick-bg); }
+  .card.is-exclude { opacity: .55; }
+  .card.is-exclude .c-text { text-decoration: line-through; text-decoration-color: var(--ink-3); }
 
-  .c-top { display: flex; align-items: center; gap: 8px; padding: 13px 16px 0; }
-  .c-cat { font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: -.01em; }
-
-  .mark {
-    margin-left: auto; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
-    padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  .c-top { display: flex; align-items: center; gap: 8px; padding: 13px 16px 0; flex-wrap: wrap; }
+  .pf {
+    font-size: 12px; font-weight: 700; letter-spacing: -.01em; color: var(--ink-2);
+    padding: 2px 8px; border: 1px solid var(--line-2); border-radius: 999px; white-space: nowrap;
   }
-  .mark.ok { color: var(--ink-3); font-weight: 600; }
+  .c-topic { font-size: 12.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+  .c-date { font-size: 12.5px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .mark { margin-left: auto; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+  .mark.ok { color: var(--accent-2); font-weight: 700; }
   .mark.warn { color: var(--warn); background: var(--warn-soft); }
+  .mark.clip { color: var(--ink-3); font-weight: 600; }
 
-  .c-quote {
-    margin: 9px 0 0; padding: 0 16px;
-    font-size: 17px; line-height: 1.62; font-weight: 500; letter-spacing: -.012em;
-    color: var(--ink); word-break: keep-all;
-    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  .c-text {
+    margin: 10px 0 0; padding: 0 16px;
+    font-size: 18px; line-height: 1.62; font-weight: 500; letter-spacing: -.012em;
+    color: var(--ink); word-break: keep-all; white-space: pre-line;
+    display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .c-quote.is-open { -webkit-line-clamp: unset; display: block; }
+  .c-text.is-open { -webkit-line-clamp: unset; display: block; }
 
-  .c-src { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; min-height: 26px; }
-  .c-src .t {
-    font-size: 13px; line-height: 1.4; color: var(--ink-3);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
-  }
+  .c-metrics { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px 0; }
+  .metric { font-size: 13px; font-weight: 600; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .metric .k { margin-right: 4px; }
+  .metric .v { color: var(--ink); font-weight: 700; }
+  .metric .v.miss { color: var(--ink-3); font-weight: 500; }
 
-  .c-detail {
-    flex: none; min-height: 26px; padding: 0; border: 0; background: transparent;
-    color: var(--ink-3); font-size: 12.5px; font-weight: 600;
-  }
-  .c-detail:hover { color: var(--accent-2); }
+  .c-foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 0; min-width: 0; }
+  .c-author { font-size: 13px; font-weight: 600; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+  .c-link { font-size: 13px; font-weight: 600; color: var(--ink-3); text-decoration: none; white-space: nowrap; min-height: 26px; display: inline-flex; align-items: center; }
+  .c-link:hover { color: var(--accent-2); }
 
-  .en-toggle {
-    align-self: flex-start; margin: 6px 16px 0; min-height: 26px; padding: 0;
-    border: 0; background: transparent; color: var(--ink-3);
-    font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
+  .c-refined {
+    margin: 8px 16px 0; padding: 8px 0 0; border-top: 1px dashed var(--line-2);
+    font-size: 14px; line-height: 1.55; color: var(--ink-2); white-space: pre-line; word-break: keep-all;
   }
-  .en-toggle:hover { color: var(--accent-2); }
-  .en-toggle .caret { font-size: 9px; transition: transform .16s ease; }
-  .en-toggle[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  .c-refined .lab { display: block; font-size: 11.5px; font-weight: 700; color: var(--accent-2); margin-bottom: 2px; }
 
-  .en-body {
-    margin: 6px 16px 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2);
-  }
-
-  .c-acts {
-    display: flex; gap: 2px; padding: 8px 8px 9px; margin-top: 12px;
-    border-top: 1px solid var(--line);
-  }
+  .c-acts { display: flex; gap: 2px; padding: 8px 8px 9px; margin-top: auto; border-top: 1px solid var(--line); }
+  .card .c-foot { margin-bottom: 12px; }
+  .card .c-refined { margin-bottom: 12px; }
 
   .act {
-    flex: 1; min-height: 40px; padding: 0 6px; border: 0; border-radius: 8px;
+    flex: 1; min-height: 40px; padding: 0 4px; border: 0; border-radius: 8px;
     background: transparent; color: var(--ink-2);
-    font-size: 14px; font-weight: 600; letter-spacing: -.015em;
+    font-size: 14px; font-weight: 600; letter-spacing: -.015em; white-space: nowrap;
     transition: background-color .13s ease, color .13s ease;
   }
   .act:hover { background: var(--surface-2); color: var(--ink); }
-  .act.pick { color: var(--accent-2); font-weight: 700; }
-  .act.pick:hover { background: var(--accent-soft); }
-  .act.pick.is-on { color: var(--ink-3); font-weight: 600; }
-  .act.pick.is-on:hover { color: var(--ink-2); }
-  .act.share.is-on { color: var(--accent-2); font-weight: 700; }
-  .act.share.is-on:hover { background: transparent; color: var(--accent-2); }
+  .act.adopt { color: var(--accent-2); font-weight: 700; }
+  .act.adopt:hover { background: var(--accent-soft); }
+  .act.adopt.is-on { color: var(--accent-2); font-weight: 700; background: var(--accent-soft); }
+  .act.hold.is-on { color: var(--ink); font-weight: 700; background: var(--surface-2); }
+  .act.exclude:hover { color: var(--warn); }
+  .act.exclude.is-on { color: var(--warn); font-weight: 700; background: var(--warn-soft); }
+  .act.refine { flex: 0 0 auto; padding: 0 10px; color: var(--ink-2); }
+  .act.refine.has-text { color: var(--accent-2); }
 
-  .empty {
-    grid-column: 1 / -1; padding: 56px 24px; text-align: center;
-    color: var(--ink-2); font-size: 15px;
-  }
+  .empty { grid-column: 1 / -1; padding: 56px 24px; text-align: center; color: var(--ink-2); font-size: 15px; }
   .empty p { margin: 0 0 6px; }
   .empty .sub { color: var(--ink-3); font-size: 13.5px; }
   .empty .btn-main { margin-top: 16px; }
 
   /* ── 상세 패널 ────────────────────────────────────── */
-  .scrim {
-    position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 14, .40);
-    opacity: 0; pointer-events: none; transition: opacity .18s ease;
-  }
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 14, .40); opacity: 0; pointer-events: none; transition: opacity .18s ease; }
   .scrim.is-on { opacity: 1; pointer-events: auto; }
 
   .drawer {
     position: fixed; top: 0; right: 0; bottom: 0; z-index: 45;
-    width: min(460px, 100%);
+    width: min(480px, 100%);
     background: var(--surface); border-left: 1px solid var(--line);
     box-shadow: var(--shadow);
     display: flex; flex-direction: column;
@@ -318,27 +261,38 @@
   .grip { width: 36px; height: 4px; border-radius: 99px; background: var(--line-2); }
   .drawer-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
   .drawer-hint { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ink-3); }
-  .btn-close {
-    min-height: 36px; padding: 0 4px; border: 0; background: transparent;
-    color: var(--ink-3); font-size: 13px; font-weight: 600; flex: none;
-  }
+  .btn-close { min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: var(--ink-3); font-size: 13px; font-weight: 600; flex: none; }
   .btn-close:hover { color: var(--ink); }
 
   .drawer-body { padding: 8px 20px 24px; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
 
-  .d-quote {
-    margin: 12px 0 6px; font-size: 20px; line-height: 1.6; font-weight: 600;
-    letter-spacing: -.02em; word-break: keep-all; color: var(--ink);
-  }
-  .d-tags { display: flex; align-items: center; gap: 8px; padding: 0 0 4px; font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+  .d-tags { display: flex; align-items: center; gap: 8px; padding: 4px 0 2px; font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+  .d-text { margin: 12px 0 6px; font-size: 20px; line-height: 1.6; font-weight: 600; letter-spacing: -.02em; word-break: keep-all; color: var(--ink); white-space: pre-line; }
 
   .f { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-top: 1px solid var(--line); }
   .f-label { font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: -.01em; }
   .f-val { font-size: 14.5px; line-height: 1.6; color: var(--ink); word-break: break-word; }
+  .f-val.muted { color: var(--ink-3); font-size: 13px; }
+  .f-val a { color: var(--accent-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
 
-  .d-acts { display: flex; gap: 6px; padding: 16px 0 0; border-top: 1px solid var(--line); margin-top: 4px; }
-  .d-acts .act { min-height: 44px; }
+  .m-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+  .m-cell .k { display: block; font-size: 12px; font-weight: 700; color: var(--ink-3); }
+  .m-cell .v { font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .m-cell .v.miss { color: var(--ink-3); font-weight: 500; font-size: 14px; }
+
+  .refine-box textarea {
+    width: 100%; min-height: 96px; margin-top: 6px; padding: 10px 12px;
+    border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface);
+    font-size: 14.5px; line-height: 1.6; resize: vertical;
+  }
+  .refine-box textarea::placeholder { color: var(--ink-3); }
+  .refine-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .refine-state { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+
+  .d-acts { display: flex; gap: 6px; padding: 16px 0 0; border-top: 1px solid var(--line); margin-top: 4px; flex-wrap: wrap; }
+  .d-acts .act { min-height: 44px; flex: 1 1 0; }
   .d-acts .act.bordered { border: 1px solid var(--line); }
+  .d-acts .act.wide { flex: 1 1 100%; color: var(--ink-3); }
 
   /* ── 토스트 ───────────────────────────────────────── */
   .toasts {
@@ -354,38 +308,36 @@
     animation: tin .18s ease-out;
   }
   @keyframes tin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .toast button {
-    min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px;
-    background: transparent; color: var(--bg); font-size: 13px; font-weight: 700;
-    text-decoration: underline;
-  }
+  .toast button { min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--bg); font-size: 13px; font-weight: 700; text-decoration: underline; }
   html[data-theme="dark"] .toast { background: #E8EAEC; color: #15191C; }
   html[data-theme="dark"] .toast button { color: #15191C; }
 
-  /* ── 동기화 안내 ──────────────────────────────────── */
-  dialog#syncDlg {
-    width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40px);
+  /* ── 직접 추가 창 ─────────────────────────────────── */
+  dialog#addDlg {
+    width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px);
     padding: 0; border: 1px solid var(--line); border-radius: 14px;
     background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
   }
-  dialog#syncDlg::backdrop { background: rgba(10, 12, 14, .45); }
-  .sync-head { padding: 16px 20px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 700; }
-  .sync-body {
-    padding: 14px 20px; display: flex; flex-direction: column; gap: 10px;
-    font-size: 13.5px; line-height: 1.65; color: var(--ink-2); max-height: 56vh; overflow: auto;
+  dialog#addDlg::backdrop { background: rgba(10, 12, 14, .45); }
+  .dlg-head { padding: 16px 20px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 700; display: flex; align-items: center; }
+  .dlg-head .btn-close { margin-left: auto; }
+  .dlg-body { padding: 14px 20px 6px; display: flex; flex-direction: column; gap: 10px; max-height: 66vh; overflow-y: auto; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 9px;
+    background: var(--surface); font-size: 15px;
   }
-  .sync-body p { margin: 0; }
-  .sync-sql {
-    margin: 0; background: var(--surface-2); border-radius: 8px; padding: 12px;
-    font-size: 11px; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
-    color: var(--ink-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .sync-foot { display: flex; align-items: center; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
-  .sync-foot .spacer { flex: 1; }
+  .field textarea { min-height: 88px; line-height: 1.55; resize: vertical; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--ink-3); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field-row.four { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .hint { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+  .form-err { font-size: 13px; font-weight: 600; color: var(--warn); min-height: 18px; }
+  .dlg-foot { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .dlg-foot .spacer { flex: 1; }
 
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
   /* ── 반응형 ───────────────────────────────────────── */
   @media (max-width: 1180px) {
@@ -399,26 +351,20 @@
     .hd-sub { display: none; }
     .btn-main { min-height: 36px; padding: 0 11px; font-size: 13.5px; }
     .btn-quiet { min-height: 36px; padding: 0 8px; font-size: 13px; }
-    .tabs { padding: 0 14px; gap: 18px; }
-    .tabs button { font-size: 14.5px; }
+    .ptabs { padding: 0 14px; gap: 18px; }
+    .ptabs button { font-size: 14.5px; }
     .tools-in { padding: 8px 14px; gap: 8px; flex-wrap: wrap; }
     .chips { order: 2; width: 100%; }
     .tools-right { order: 1; width: 100%; }
     .search { width: 100%; flex: 1; }
-    .status-sel { max-width: none; flex: none; }
     .main { padding: 12px 14px 64px; }
     .grid { grid-template-columns: 1fr; gap: 12px; }
-    .c-quote { font-size: 17px; }
+    .c-text { font-size: 18px; }
     .act { min-height: 44px; font-size: 14.5px; }
-    .drawer {
-      top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 90vh;
-      border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
-      transform: translateY(102%);
-    }
+    .drawer { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 90vh; border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; transform: translateY(102%); }
     .drawer.is-on { transform: translateY(0); }
-    .picked-bar { padding-bottom: 10px; }
-    .pb-acts { width: 100%; margin-left: 0; }
-    .setbar { padding-bottom: 10px; font-size: 13.5px; }
+    .summary { font-size: 13.5px; }
+    .field-row.four { grid-template-columns: 1fr 1fr; }
   }
 
   @media (max-width: 480px) {
@@ -431,56 +377,40 @@
   <header class="hd">
     <div class="hd-in">
       <div class="hd-brand">
-        <h1>글반장 문장 큐레이터</h1>
-        <span class="hd-sub" id="setLabel">세트 1 / 5</span>
+        <h1>글반장 SNS 인기글 큐레이터</h1>
+        <span class="hd-sub">SNS에서 좋아요·공유가 많은 글을 모아 글반장 문구로 다듬기 전에 고릅니다</span>
       </div>
       <div class="hd-acts">
-        <button type="button" class="btn-main" id="updateBtn">새 글 업데이트</button>
+        <button type="button" class="btn-main" id="addBtn">+ 직접 추가</button>
         <button type="button" class="btn-quiet" id="syncBtn" title="폰·PC 동기화 상태">
-          <span class="dot" data-s="wait" aria-hidden="true"></span><span id="syncLabel">확인 중</span>
+          <span class="dot" data-s="wait" id="syncDot" aria-hidden="true"></span><span id="syncLabel">확인 중</span>
         </button>
         <button type="button" class="btn-quiet" id="themeBtn">다크</button>
       </div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="화면 선택">
-      <button type="button" role="tab" data-tab="new" aria-selected="true">새 문장 <span class="n" id="numNew">0</span></button>
-      <button type="button" role="tab" data-tab="picked" aria-selected="false">담은 문장 <span class="n" id="numPicked">0</span></button>
-    </nav>
+    <nav class="ptabs" id="platformTabs" role="tablist" aria-label="플랫폼 선택"></nav>
   </header>
 
   <div class="tools">
     <div class="tools-in">
-      <div class="chips" id="chips" role="group" aria-label="카테고리 필터"></div>
+      <div class="chips" id="stateChips" role="group" aria-label="검토 상태"></div>
       <div class="tools-right">
-        <label class="sr-only" for="statusSel">출처 상태</label>
-        <select class="status-sel" id="statusSel">
-          <option value="all">출처 전체</option>
-          <option value="verified">출처 확인</option>
-          <option value="unclear">출처 불분명</option>
+        <label class="sr-only" for="sortSel">정렬</label>
+        <select class="sel" id="sortSel">
+          <option value="hot">인기순</option>
+          <option value="share">공유순</option>
+          <option value="like">좋아요순</option>
+          <option value="recent">최신순</option>
         </select>
         <label class="sr-only" for="search">검색</label>
-        <input class="search" id="search" type="search" placeholder="검색 (문장·출처)" autocomplete="off" />
+        <input class="search" id="search" type="search" placeholder="검색 (본문·계정·주제)" autocomplete="off" />
         <button type="button" class="linkish" id="resetBtn" hidden>초기화</button>
       </div>
     </div>
   </div>
 
   <main class="main">
-    <div class="setbar" id="setBar" aria-live="polite">
-      <span class="sb-set" id="sbSet">세트 1 / 1</span>
-      <span class="sb-dot" aria-hidden="true">·</span>
-      <span class="sb-left" id="sbLeft">남은 새 문장 0건</span>
-    </div>
-    <div class="picked-bar" id="pickedBar" hidden>
-      <span class="pb-text">담은 문장 <b id="pickedCountBar">0</b>건 · 내보내기</span>
-      <div class="pb-acts">
-        <button type="button" class="tbtn" data-export="txt">텍스트 복사</button>
-        <button type="button" class="tbtn" data-export="md">마크다운</button>
-        <button type="button" class="tbtn" data-export="json">JSON</button>
-        <button type="button" class="tbtn" data-export="csv">CSV</button>
-        <button type="button" class="tbtn danger" data-act="clearPicked">비우기</button>
-      </div>
-    </div>
+    <div class="summary" id="summary" aria-live="polite"></div>
     <div class="grid" id="grid" aria-live="polite"></div>
   </main>
 
@@ -489,2374 +419,749 @@
   <aside class="drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
     <div class="drawer-head" data-drag="detail">
       <span class="grip" aria-hidden="true"></span>
-      <h2 class="drawer-title" id="detailTitle">문장 상세</h2>
+      <h2 class="drawer-title" id="detailTitle">SNS 글 상세</h2>
       <span class="drawer-hint">밀어서 닫기 · ESC</span>
       <button type="button" class="btn-close" data-close="detail">닫기</button>
     </div>
     <div class="drawer-body" id="detailBody"></div>
   </aside>
 
+  <dialog id="addDlg" aria-labelledby="addTitle">
+    <div class="dlg-head" id="addTitle">SNS 게시물 직접 추가</div>
+    <form id="addForm" novalidate>
+      <div class="dlg-body">
+        <div class="field-row">
+          <div class="field">
+            <label for="fPlatform">플랫폼</label>
+            <select id="fPlatform">
+              <option value="instagram">Instagram</option>
+              <option value="threads">Threads</option>
+              <option value="x">X</option>
+              <option value="facebook">Facebook</option>
+              <option value="other">기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fTopic">주제 (선택)</label>
+            <input id="fTopic" type="text" placeholder="예: 위로, 관계, 인생글" autocomplete="off" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fAuthor">계정</label>
+            <input id="fAuthor" type="text" placeholder="@계정" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="fAuthorName">표시 이름 (선택)</label>
+            <input id="fAuthorName" type="text" placeholder="예: 김종원 작가" autocomplete="off" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fUrl">원문 링크</label>
+          <input id="fUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fText">본문 발췌</label>
+          <textarea id="fText" placeholder="게시물에 적힌 글을 그대로 적어 주세요"></textarea>
+        </div>
+        <div class="field">
+          <span class="hint">반응 수치는 확인된 것만 적으세요. 비워 두면 ‘미공개’로 표시됩니다.</span>
+        </div>
+        <div class="field-row four">
+          <div class="field">
+            <label for="fLikes">좋아요</label>
+            <input id="fLikes" type="number" inputmode="numeric" min="0" placeholder="미공개" />
+          </div>
+          <div class="field">
+            <label for="fShares">공유·리포스트</label>
+            <input id="fShares" type="number" inputmode="numeric" min="0" placeholder="미공개" />
+          </div>
+          <div class="field">
+            <label for="fComments">댓글</label>
+            <input id="fComments" type="number" inputmode="numeric" min="0" placeholder="미공개" />
+          </div>
+          <div class="field">
+            <label for="fViews">조회</label>
+            <input id="fViews" type="number" inputmode="numeric" min="0" placeholder="미공개" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fNote">지표 확인 메모 (선택)</label>
+          <input id="fNote" type="text" placeholder="예: 2026-12-24 게시물 화면에서 직접 확인" autocomplete="off" />
+        </div>
+        <div class="form-err" id="formErr" role="alert"></div>
+      </div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" id="addCancel">취소</button>
+        <button type="submit" class="btn-main" id="addSave">추가하기</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<dialog id="syncDlg" aria-labelledby="syncTitle">
-  <div class="sync-head" id="syncTitle">폰·PC 동기화</div>
-  <div class="sync-body">
-    <p id="syncState">연결을 확인하는 중입니다.</p>
-    <p>담기·건너뛰기·마지막으로 본 세트를 폰과 PC에서 같이 쓰려면 Supabase에 아래 테이블을 한 번 만들어 주세요. 실행한 뒤 ‘다시 확인’을 누르면 바로 연결됩니다.</p>
-    <pre class="sync-sql" id="syncSql"></pre>
-  </div>
-  <div class="sync-foot">
-    <button type="button" class="btn-quiet" id="syncCopy">SQL 복사</button>
-    <span class="spacer"></span>
-    <button type="button" class="btn-quiet" id="syncRetry">다시 확인</button>
-    <button type="button" class="btn-quiet" id="syncClose">닫기</button>
-  </div>
-</dialog>
-
+<script src="dsync.js"></script>
 <script>
-  /* 세트 데이터는 빌드 스크립트가 주입한다 (scripts/build_v2.py) */
-  const SETS = [
+  /* 시드 데이터는 빌드 스크립트가 주입한다 (scripts/build_sns.py) */
+  const SEED = [
   {
-    "id": 1,
-    "items": [
-      {
-        "id": "q01",
-        "set": 1,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "연락이 뜸해진 사람을 잃었다고 생각하지 않는다. 각자 사는 자리가 달라진 것뿐이다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "인간관계",
-          "거리"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "q02",
-        "set": 1,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "잘 버티는 사람은 티를 내지 않는다. 그래서 주변은 그가 괜찮은 줄 안다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "버팀",
-          "오해"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "q03",
-        "set": 1,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "기분이 안 좋은 날은 결정을 미룬다. 대부분의 후회는 피곤한 상태에서 내린 선택에서 나온다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "결정",
-          "후회"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "q04",
-        "set": 1,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "돈이 없어서 못 산 게 아니라, 그때 사려던 마음이 지나가 버렸다. 사람도 그렇다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "타이밍",
-          "마음"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "q05",
-        "set": 1,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "칭찬은 기억에 남고 지적은 오래 남는다. 그래서 말을 고를 때는 지적 쪽을 더 조심한다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "말",
-          "관계"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "q06",
-        "set": 1,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "이직을 결심하는 순간은 회의실이 아니라 퇴근길 지하철에서 온다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "일",
-          "이직"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "q07",
-        "set": 1,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "오늘 하루를 견뎠으면 오늘 할 일은 다 한 것이다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "버팀",
-          "하루"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "q09",
-        "set": 1,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "가장 중요한 것은 눈에 보이지 않는다.",
-        "en": "",
-        "credit": "『어린 왕자』 · 생텍쥐페리",
-        "status": "verified",
-        "keywords": [
-          "본질",
-          "마음"
-        ],
-        "note": "21장. 옮긴이에 따라 표현이 다를 수 있음.",
-        "variant": "변형 버전 있음 (가장 대중적인 버전 우선 선정) · 반말 번역 ‘가장 중요한 것은 눈에 보이지 않아’도 널리 쓰임"
-      },
-      {
-        "id": "q10",
-        "set": 1,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "인간은 파괴될 수는 있어도 패배하지는 않는다.",
-        "en": "",
-        "credit": "『노인과 바다』 · 어니스트 헤밍웨이",
-        "status": "verified",
-        "keywords": [
-          "버팀",
-          "용기"
-        ],
-        "note": "옮긴이에 따라 표현이 다를 수 있음.",
-        "variant": "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘인간은 패배할 수 있지만 정복되지는 않는다’로 옮기는 판본이 많음"
-      },
-      {
-        "id": "q11",
-        "set": 1,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "우리는 별의 먼지로 만들어졌다.",
-        "en": "",
-        "credit": "『코스모스』 · 칼 세이건",
-        "status": "verified",
-        "keywords": [
-          "우주",
-          "태도"
-        ],
-        "note": "원문 \"We are made of star stuff.\"",
-        "variant": "변형 버전 있음 · ‘우리는 별의 재료로 만들어졌다’로 옮긴 판본도 널리 쓰임"
-      },
-      {
-        "id": "q12",
-        "set": 1,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "나는 숲으로 갔다. 삶을 온전히 살아보려고.",
-        "en": "",
-        "credit": "『월든』 · 헨리 데이비드 소로",
-        "status": "verified",
-        "keywords": [
-          "삶의 태도",
-          "소박"
-        ],
-        "note": "옮긴이에 따라 표현이 다를 수 있음.",
-        "variant": "변형 버전 있음 · ‘나는 숲 속으로 들어갔다. 삶을 온전히 살아보려고’로 옮긴 판본이 많음"
-      },
-      {
-        "id": "q13",
-        "set": 1,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "인간은 한 줄기 갈대에 지나지 않는다. 그러나 생각하는 갈대다.",
-        "en": "",
-        "credit": "『팡세』 · 블레즈 파스칼",
-        "status": "verified",
-        "keywords": [
-          "사유",
-          "존엄"
-        ],
-        "note": "단편 347(브룬슈비크 판 200).",
-        "variant": "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘인간은 자연에서 가장 약한 갈대에 불과하다. 그러나 그는 생각하는 갈대다’가 원문에 더 가까움"
-      },
-      {
-        "id": "q14",
-        "set": 1,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "소설은 큰길 위를 걷는 거울이다.",
-        "en": "",
-        "credit": "『적과 흑』 · 스탕달",
-        "status": "verified",
-        "keywords": [
-          "기록",
-          "시선"
-        ],
-        "note": "제13장 머리글. 원문 \"Un roman est un miroir qui se promène sur une grande route.\"",
-        "variant": ""
-      },
-      {
-        "id": "q15",
-        "set": 1,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "어느 날 아침, 그레고르 잠자가 불안한 꿈에서 깨어났을 때, 그는 침대 위에서 거대한 벌레로 변해 있는 자신을 발견했다.",
-        "en": "",
-        "credit": "『변신』 · 프란츠 카프카",
-        "status": "verified",
-        "keywords": [
-          "일상",
-          "소외"
-        ],
-        "note": "도입부 첫 문장. 번역본에 따라 표현이 다름.",
-        "variant": "변형 버전 있음 · 번역본마다 ‘벌레/충’·‘흉측한 벌레’ 등 표현이 갈림"
-      },
-      {
-        "id": "q17",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "같은 강물에 두 번 들어가는 사람은 없다.",
-        "en": "",
-        "credit": "헤라클레이토스",
-        "status": "verified",
-        "keywords": [
-          "변화",
-          "시간"
-        ],
-        "note": "플라톤 『크라튈로스』에 전하는 단편.",
-        "variant": "변형 버전 있음 · ‘같은 강에 두 번 들어갈 수 없다’가 더 널리 쓰임"
-      },
-      {
-        "id": "q18",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "우리에게 시간이 적은 것이 아닙니다. 우리가 많이 허비했을 뿐입니다.",
-        "en": "",
-        "credit": "세네카 · 『인생의 짧음에 관하여』",
-        "status": "verified",
-        "keywords": [
-          "시간",
-          "낭비"
-        ],
-        "note": "1장.",
-        "variant": "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘우리에게 주어진 인생이 짧은 것이 아니라 우리가 짧게 만든 것이다’"
-      },
-      {
-        "id": "q19",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "춤추는 별을 낳으려면 아직 자기 안에 혼돈을 품고 있어야 한다.",
-        "en": "",
-        "credit": "프리드리히 니체 · 『차라투스트라는 이렇게 말했다』",
-        "status": "verified",
-        "keywords": [
-          "창작",
-          "혼돈"
-        ],
-        "note": "서설 5절.",
-        "variant": "변형 버전 있음 · ‘춤추는 별 하나를 탄생시키기 위해 우리는 혼돈을 품어야 한다’"
-      },
-      {
-        "id": "q20",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "산꼭대기로 향한 투쟁 그 자체가 사람의 마음을 가득 채우기에 충분하다. 행복한 시지프를 상상해보아야 한다.",
-        "en": "",
-        "credit": "알베르 카뮈 · 『시지프 신화』",
-        "status": "verified",
-        "keywords": [
-          "반복",
-          "행복"
-        ],
-        "note": "결론부 마지막 문장(이가림 역 172~173쪽).",
-        "variant": "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘우리는 행복한 시지프를 상상해야 한다’ / ‘행복한 시지프를 상상해보아야 한다’"
-      },
-      {
-        "id": "q21",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "자유로운 사람은 죽음보다 삶을 생각한다.",
-        "en": "",
-        "credit": "바뤼흐 스피노자 · 『에티카』",
-        "status": "verified",
-        "keywords": [
-          "자유",
-          "삶의 태도"
-        ],
-        "note": "4부 명제 67.",
-        "variant": "변형 버전 있음 · ‘자유인은 죽음에 대해 가장 적게 생각하고, 삶에 대해 가장 많이 생각한다’"
-      },
-      {
-        "id": "q22",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "우리를 흔드는 것은 사건이 아니라 사건에 대한 판단이다.",
-        "en": "",
-        "credit": "에픽테토스 · 『엥케이리디온』",
-        "status": "verified",
-        "keywords": [
-          "판단",
-          "마음"
-        ],
-        "note": "5장.",
-        "variant": "변형 버전 있음 · ‘사람들을 흔드는 것은 사건 자체가 아니라 그 사건에 대한 견해다’"
-      },
-      {
-        "id": "q23",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "인생은 뒤돌아볼 때 비로소 이해되지만, 앞을 향해 살아가야 한다.",
-        "en": "",
-        "credit": "쇠렌 키르케고르 · 『키르케고르의 일기』",
-        "status": "verified",
-        "keywords": [
-          "성찰",
-          "시간"
-        ],
-        "note": "JJ:167(1843). 널리 도는 축약형.",
-        "variant": "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘삶은 앞을 향해 살지만 뒤를 돌아볼 때 이해된다’가 축약형으로 더 널리 돎"
-      },
-      {
-        "id": "q24",
-        "set": 1,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "말할 수 없는 것에 대해서는 침묵해야 한다.",
-        "en": "",
-        "credit": "루트비히 비트겐슈타인 · 『논리철학논고』",
-        "status": "verified",
-        "keywords": [
-          "언어",
-          "침묵"
-        ],
-        "note": "명제 7.",
-        "variant": "변형 버전 있음 · ‘말할 수 없는 것에 관해서는 침묵하지 않으면 안 된다’"
-      },
-      {
-        "id": "q25",
-        "set": 1,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "엄마가 늘 같은 말을 반복하셔서 듣기 싫었는데, 이제는 그 말을 듣고 싶은 날이 있다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "가족",
-          "나이"
-        ],
-        "note": "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
-        "variant": ""
-      },
-      {
-        "id": "q26",
-        "set": 1,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "아이를 재우고 돌아온 거실에서, 아무도 없는 10분이 제일 길고 제일 짧다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "아이",
-          "하루"
-        ],
-        "note": "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
-        "variant": ""
-      },
-      {
-        "id": "q27",
-        "set": 1,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "10년 만에 만난 친구와 30분 동안 아무것도 하지 않았다. 그게 제일 좋은 만남이었다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "친구",
-          "시간"
-        ],
-        "note": "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
-        "variant": ""
-      },
-      {
-        "id": "q28",
-        "set": 1,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "회사에서 가장 배운 것은 일하는 법이 아니라, 모르는 것을 모른다고 말하는 법이었다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "일",
-          "태도"
-        ],
-        "note": "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
-        "variant": ""
-      },
-      {
-        "id": "q29",
-        "set": 1,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "장인은 같은 동작을 실수 없이 반복하는 사람이 아니라, 같은 동작을 매번 새로 시작하는 사람이다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "장인",
-          "반복"
-        ],
-        "note": "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
-        "variant": ""
-      },
-      {
-        "id": "q32",
-        "set": 1,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "병원 대기실에서 스무 명을 보면, 스무 가지 사정이 있다는 걸 알게 된다. 짜증은 거기서 줄어든다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "사람",
-          "이해"
-        ],
-        "note": "이 대시보드를 위해 새로 쓴 문장. 외부 출처 없음.",
-        "variant": ""
-      },
-      {
-        "id": "q33",
-        "set": 1,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "당신은 목표의 높이까지 올라가지 않는다. 시스템의 높이까지 떨어진다.",
-        "en": "You do not rise to the level of your goals. You fall to the level of your systems.",
-        "credit": "제임스 클리어 · 『아주 작은 습관의 힘』",
-        "status": "verified",
-        "keywords": [
-          "습관",
-          "시스템"
-        ],
-        "note": "X·뉴스레터에서 가장 많이 인용되는 구절. 원문 그대로.",
-        "variant": "변형 버전 있음 · ‘목표의 높이만큼 성장하지 않는다. 시스템의 높이만큼 결과가 나온다’"
-      },
-      {
-        "id": "q34",
-        "set": 1,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "오래 갈 사람과 오래 갈 게임을 하라.",
-        "en": "Play long-term games with long-term people.",
-        "credit": "네이벌 라비칸트 · 「How to Get Rich」",
-        "status": "verified",
-        "keywords": [
-          "관계",
-          "장기"
-        ],
-        "note": "2018년 트위터 연작과 팟캐스트에서 정리된 문장.",
-        "variant": ""
-      },
-      {
-        "id": "q35",
-        "set": 1,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "매일 아침보다 조금 더 현명해지려고 하루를 써라.",
-        "en": "Spend each day trying to be a little wiser than you were when you woke up.",
-        "credit": "찰리 멍거 · 『가난한 찰리의 연감』",
-        "status": "verified",
-        "keywords": [
-          "배움",
-          "하루"
-        ],
-        "note": "원문 그대로.",
-        "variant": ""
-      },
-      {
-        "id": "q36",
-        "set": 1,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "가장 뻔하고 어디에나 있으며 중요한 현실일수록 보기도, 말하기도 가장 어렵다.",
-        "en": "The most obvious, ubiquitous, important realities are often the ones that are hardest to see and talk about.",
-        "credit": "데이비드 포스터 월리스 · 『이것은 물이다』",
-        "status": "verified",
-        "keywords": [
-          "인식",
-          "일상"
-        ],
-        "note": "2005년 케니언 대학 졸업연설. 원문 그대로.",
-        "variant": ""
-      },
-      {
-        "id": "q37",
-        "set": 1,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "읽고 싶은데 아직 없는 책이 있다면, 네가 그 책을 써야 한다.",
-        "en": "If there's a book that you want to read, but it hasn't been written yet, then you must write it.",
-        "credit": "토니 모리슨",
-        "status": "verified",
-        "keywords": [
-          "창작",
-          "시작"
-        ],
-        "note": "1981년 오하이오 예술위원회 연설.",
-        "variant": ""
-      },
-      {
-        "id": "q38",
-        "set": 1,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "사람들은 네가 한 말을 잊고, 네가 한 일도 잊는다. 하지만 네가 어떤 느낌을 주었는지는 잊지 않는다.",
-        "en": "People will forget what you said, people will forget what you did, but people will never forget how you made them feel.",
-        "credit": "마야 안젤루 (원출처 확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "관계",
-          "기억"
-        ],
-        "note": "마야 안젤루 명언으로 널리 유통되지만, 어느 연설·저서인지 원출처가 확인되지 않음.",
-        "variant": "변형 버전 있음 (가장 대중적인 버전 우선 선정) · ‘사람은 말을 잊고 행동을 잊지만 느낌은 잊지 않는다’"
-      },
-      {
-        "id": "q39",
-        "set": 1,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "무의식을 의식으로 끌어올리지 않으면, 그것이 네 삶을 이끌고 너는 그걸 운명이라 부를 것이다.",
-        "en": "Until you make the unconscious conscious, it will direct your life and you will call it fate.",
-        "credit": "카를 융 (원출처 확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "무의식",
-          "운명"
-        ],
-        "note": "융의 명언으로 널리 유통되지만, 저작에서 정확한 위치가 확인되지 않음.",
-        "variant": "변형 버전 있음 · ‘무의식을 의식화하지 않으면 그것이 삶을 지배하고, 너는 그것을 운명이라 부른다’"
-      }
-    ]
+    "id": "x-01",
+    "platform": "x",
+    "author": "@auesea",
+    "authorName": "auesea",
+    "text": "영원이라는 말 함부로 쓰지는 마세요 그 말의 무게도 잘 모르면서",
+    "postedAt": "2024-03-24",
+    "collectedAt": "2026-12-24",
+    "topic": "사랑·관계",
+    "url": "https://x.com/auesea/status/1771872223940202693",
+    "likes": 8100,
+    "likesRaw": "8.1k",
+    "shares": 3200,
+    "sharesRaw": "3.2k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 10400000,
+    "viewsRaw": "10.4M",
+    "bookmarks": 1800,
+    "bookmarksRaw": "1.8k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
   },
   {
-    "id": 2,
-    "items": [
-      {
-        "id": "s2-01",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "모든 시작에는 마법이 깃들어 있다. 그것이 우리를 지켜주고 우리가 살아가도록 도와준다.",
-        "en": "",
-        "credit": "헤르만 헤세 · 시 「계단(Stufen)」",
-        "status": "verified",
-        "keywords": [
-          "시작",
-          "용기"
-        ],
-        "note": "헤르만 헤세의 시 「계단」 중 \"Jedem Anfang wohnt ein Zauber inne\". 번역에 따라 표현이 다르다.",
-        "variant": ""
-      },
-      {
-        "id": "s2-02",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "오늘, 엄마가 죽었다. 아니면 어제였을지도 모른다.",
-        "en": "",
-        "credit": "『이방인』 · 알베르 카뮈",
-        "status": "verified",
-        "keywords": [
-          "시작",
-          "무심"
-        ],
-        "note": "1942년 발표. 소설의 첫 문장. 번역본에 따라 ‘오늘 엄마가 죽었다’로도 옮긴다.",
-        "variant": ""
-      },
-      {
-        "id": "s2-03",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "그래서 우리는 물결을 거슬러 배를 젓는다. 끊임없이 과거로 되돌아가면서.",
-        "en": "",
-        "credit": "『위대한 개츠비』 · F. 스콧 피츠제럴드",
-        "status": "verified",
-        "keywords": [
-          "과거",
-          "그리움"
-        ],
-        "note": "1925년 발표. 소설의 마지막 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s2-04",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "네가 네 장미에 바친 시간 때문에 네 장미가 그토록 소중해진 거야.",
-        "en": "",
-        "credit": "『어린 왕자』 · 생텍쥐페리",
-        "status": "verified",
-        "keywords": [
-          "관계",
-          "시간"
-        ],
-        "note": "21장 여우의 대사.",
-        "variant": ""
-      },
-      {
-        "id": "s2-05",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "머물러라. 너는 참 아름답구나.",
-        "en": "",
-        "credit": "『파우스트』 · 요한 볼프강 폰 괴테",
-        "status": "verified",
-        "keywords": [
-          "순간",
-          "욕망"
-        ],
-        "note": "메피스토펠레스와의 계약 조건이 되는 문장. ‘순간이여, 머물러라’로도 옮긴다.",
-        "variant": "번역에 따라 ‘순간이여, 제발 머물러 다오’로도 유통."
-      },
-      {
-        "id": "s2-06",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "무소유란 아무것도 갖지 않는다는 뜻이 아니라, 불필요한 것을 갖지 않는다는 뜻이다.",
-        "en": "",
-        "credit": "법정 스님 · 『무소유』",
-        "status": "verified",
-        "keywords": [
-          "소유",
-          "비움"
-        ],
-        "note": "1976년 발표한 수필. ‘무소유’의 정의로 가장 많이 인용되는 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s2-07",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "자유는 2+2=4라고 말할 수 있는 자유다. 그것이 허락된다면 나머지는 저절로 따라온다.",
-        "en": "",
-        "credit": "『1984』 · 조지 오웰",
-        "status": "verified",
-        "keywords": [
-          "자유",
-          "진실"
-        ],
-        "note": "내부당원 오브라이언의 대사. 번역본에 따라 숫자 표현이 다르다.",
-        "variant": ""
-      },
-      {
-        "id": "s2-08",
-        "set": 2,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "나는 아무것도 바라지 않는다. 나는 아무것도 두려워하지 않는다. 나는 자유다.",
-        "en": "",
-        "credit": "『그리스인 조르바』 · 니코스 카잔차키스",
-        "status": "verified",
-        "keywords": [
-          "자유",
-          "삶"
-        ],
-        "note": "1946년 발표. 소설의 마지막 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s2-09",
-        "set": 2,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "사랑은 서로 마주 보는 것이 아니라, 함께 같은 방향을 바라보는 것이다.",
-        "en": "",
-        "credit": "생텍쥐페리 · 『인간의 대지』",
-        "status": "verified",
-        "keywords": [
-          "사랑",
-          "방향"
-        ],
-        "note": "1939년 발표. ‘사랑은 서로를 바라보는 것이 아니라’로도 유통.",
-        "variant": "변형 버전 있음 · ‘사랑은 서로를 바라보는 것이 아니라, 같은 방향을 바라보는 것’"
-      },
-      {
-        "id": "s2-10",
-        "set": 2,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "여러분의 시간은 한정되어 있습니다. 다른 사람의 인생을 사느라 시간을 낭비하지 마세요.",
-        "en": "Your time is limited, so don't waste it living someone else's life.",
-        "credit": "스티브 잡스 · 2005 스탠퍼드 졸업연설",
-        "status": "verified",
-        "keywords": [
-          "시간",
-          "삶"
-        ],
-        "note": "2005년 6월 12일 스탠퍼드 대학 졸업식 연설.",
-        "variant": ""
-      },
-      {
-        "id": "s2-11",
-        "set": 2,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "좋아하는 일을 잘하게 되는 게 아니라, 잘하게 된 일을 좋아하게 된다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "일",
-          "애정"
-        ],
-        "note": "SNS에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "s2-12",
-        "set": 2,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "네 영혼은 네 생각의 색으로 물든다.",
-        "en": "",
-        "credit": "마르쿠스 아우렐리우스 · 『명상록』",
-        "status": "verified",
-        "keywords": [
-          "생각",
-          "마음"
-        ],
-        "note": "『명상록』 5권 16장. \"The soul becomes dyed with the colour of its thoughts\".",
-        "variant": ""
-      }
-    ]
+    "id": "x-02",
+    "platform": "x",
+    "author": "@auesea",
+    "authorName": "auesea",
+    "text": "이렇게까지 사랑하게 될 줄은 전혀 몰랐는데",
+    "postedAt": "2025-07-27",
+    "collectedAt": "2026-12-24",
+    "topic": "사랑·관계",
+    "url": "https://x.com/auesea/status/1949447326407520418",
+    "likes": 24000,
+    "likesRaw": "24k",
+    "shares": 12000,
+    "sharesRaw": "12k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 6100000,
+    "viewsRaw": "6.1M",
+    "bookmarks": 4500,
+    "bookmarksRaw": "4.5k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
   },
   {
-    "id": 3,
-    "items": [
-      {
-        "id": "s3-01",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "인간은 자유롭게 태어났지만, 어디서나 사슬에 묶여 있다.",
-        "en": "",
-        "credit": "『사회계약론』 · 장 자크 루소",
-        "status": "verified",
-        "keywords": [
-          "자유",
-          "사회"
-        ],
-        "note": "1762년 발표. 첫 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s3-02",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "인생은 걸어 다니는 그림자에 지나지 않는다.",
-        "en": "",
-        "credit": "『맥베스』 · 윌리엄 셰익스피어",
-        "status": "verified",
-        "keywords": [
-          "허무",
-          "삶"
-        ],
-        "note": "5막 5장, 맥베스의 독백. ‘소리와 분노로 가득한...’으로 이어진다.",
-        "variant": ""
-      },
-      {
-        "id": "s3-03",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "세상 사람들이 인정하는 진리 하나 — 돈이 넉넉한 총각은 반드시 아내를 구해야 한다.",
-        "en": "",
-        "credit": "『오만과 편견』 · 제인 오스틴",
-        "status": "verified",
-        "keywords": [
-          "결혼",
-          "풍자"
-        ],
-        "note": "1813년 발표. 첫 문장을 우리말로 옮긴 것.",
-        "variant": ""
-      },
-      {
-        "id": "s3-04",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "무언가를 간절히 원하면, 온 우주가 그것을 이루도록 돕는다.",
-        "en": "",
-        "credit": "『연금술사』 · 파울로 코엘료",
-        "status": "verified",
-        "keywords": [
-          "소망",
-          "시작"
-        ],
-        "note": "1988년 발표. 산티아고가 만난 노인의 말.",
-        "variant": ""
-      },
-      {
-        "id": "s3-05",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "사람이 사람답게 사는 까닭은 불쌍히 여기는 마음을 지녔기 때문이다.",
-        "en": "",
-        "credit": "『맹자』 · 맹자",
-        "status": "verified",
-        "keywords": [
-          "측은",
-          "인간"
-        ],
-        "note": "공손추편 ‘측은지심(惻隱之心)’. 사람은 누구나 남을 차마 해치지 못하는 마음이 있다는 대목.",
-        "variant": ""
-      },
-      {
-        "id": "s3-06",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "천 리 길도 발밑에서 시작된다.",
-        "en": "",
-        "credit": "『도덕경』 · 노자",
-        "status": "verified",
-        "keywords": [
-          "시작",
-          "꾸준함"
-        ],
-        "note": "64장 ‘천리지행 시어족하(千里之行 始於足下)’. ‘천 리 길도 한 걸음부터’로 널리 쓰인다.",
-        "variant": ""
-      },
-      {
-        "id": "s3-07",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "가장 좋은 것은 물과 같다. 물은 만물을 이롭게 하면서도 다투지 않는다.",
-        "en": "",
-        "credit": "『도덕경』 · 노자",
-        "status": "verified",
-        "keywords": [
-          "겸손",
-          "유연"
-        ],
-        "note": "8장 ‘상선약수(上善若水)’.",
-        "variant": ""
-      },
-      {
-        "id": "s3-08",
-        "set": 3,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "적과 나를 알면 백 번을 싸워도 위태롭지 않다.",
-        "en": "",
-        "credit": "『손자병법』 · 손무",
-        "status": "verified",
-        "keywords": [
-          "전략",
-          "판단"
-        ],
-        "note": "모공편 ‘지피지기 백전불태(知彼知己 百戰不殆)’.",
-        "variant": ""
-      },
-      {
-        "id": "s3-09",
-        "set": 3,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "우리가 두려워해야 할 것은 두려움 그 자체뿐이다.",
-        "en": "",
-        "credit": "프랭클린 D. 루스벨트 · 1933년 첫 취임 연설",
-        "status": "verified",
-        "keywords": [
-          "두려움",
-          "용기"
-        ],
-        "note": "1933년 3월 4일 대공황 시기의 취임 연설.",
-        "variant": ""
-      },
-      {
-        "id": "s3-10",
-        "set": 3,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "앞을 보면서 점을 연결할 수는 없습니다. 뒤를 돌아볼 때만 점들이 연결됩니다.",
-        "en": "You can't connect the dots looking forward; you can only connect them looking backwards.",
-        "credit": "스티브 잡스 · 2005 스탠퍼드 졸업연설",
-        "status": "verified",
-        "keywords": [
-          "경험",
-          "믿음"
-        ],
-        "note": "2005년 6월 12일 스탠퍼드 대학 졸업식 연설.",
-        "variant": ""
-      },
-      {
-        "id": "s3-11",
-        "set": 3,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "어른이 된다는 건, 사과를 먼저 하는 쪽이 되는 일이다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "관계",
-          "성장"
-        ],
-        "note": "SNS에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "s3-12",
-        "set": 3,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "아이 손을 잡고 걷는 속도로는 절대 늦지 않는다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "아이",
-          "속도"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      }
-    ]
+    "id": "x-03",
+    "platform": "x",
+    "author": "@auesea",
+    "authorName": "auesea",
+    "text": "좋아하는 게 생겼을 땐 마음껏 좋아하세요 마음을 아끼다가 괜히 후회하지 말고",
+    "postedAt": "2024-02-10",
+    "collectedAt": "2026-12-24",
+    "topic": "사랑·관계",
+    "url": "https://x.com/auesea/status/1756292178257846513",
+    "likes": 9100,
+    "likesRaw": "9.1k",
+    "shares": 9500,
+    "sharesRaw": "9.5k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 1900000,
+    "viewsRaw": "1.9M",
+    "bookmarks": 1500,
+    "bookmarksRaw": "1.5k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
   },
   {
-    "id": 4,
-    "items": [
-      {
-        "id": "s4-01",
-        "set": 4,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를.",
-        "en": "",
-        "credit": "윤동주 · 「서시」",
-        "status": "verified",
-        "keywords": [
-          "양심",
-          "삶"
-        ],
-        "note": "1941년작. 시집 『하늘과 바람과 별과 시』(1948)에 실렸다.",
-        "variant": ""
-      },
-      {
-        "id": "s4-02",
-        "set": 4,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "나 보기가 역겨워 가실 때에는 말없이 고이 보내 드리우리다.",
-        "en": "",
-        "credit": "김소월 · 「진달래꽃」",
-        "status": "verified",
-        "keywords": [
-          "이별",
-          "체념"
-        ],
-        "note": "1925년 『개벽』에 발표.",
-        "variant": ""
-      },
-      {
-        "id": "s4-03",
-        "set": 4,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "내일은 또 다른 날이다.",
-        "en": "",
-        "credit": "『바람과 함께 사라지다』 · 마거릿 미첼",
-        "status": "verified",
-        "keywords": [
-          "내일",
-          "회복"
-        ],
-        "note": "1936년 발표. 스칼렛 오하라의 마지막 대사.",
-        "variant": ""
-      },
-      {
-        "id": "s4-04",
-        "set": 4,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "사느냐 죽느냐, 그것이 문제로다.",
-        "en": "",
-        "credit": "『햄릿』 · 윌리엄 셰익스피어",
-        "status": "verified",
-        "keywords": [
-          "선택",
-          "고민"
-        ],
-        "note": "3막 1장 햄릿의 독백 첫 구절.",
-        "variant": ""
-      },
-      {
-        "id": "s4-05",
-        "set": 4,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "숨 쉬는 한 희망은 있다.",
-        "en": "",
-        "credit": "키케로 (원출처 확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "희망",
-          "버팀"
-        ],
-        "note": "라틴 격언 ‘dum spiro spero’가 키케로의 편지에서 나왔다고 전해지지만, 원문 위치가 확인되지 않음.",
-        "variant": ""
-      },
-      {
-        "id": "s4-06",
-        "set": 4,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "가장 어두운 밤도 끝이 있고, 해는 다시 떠오른다.",
-        "en": "",
-        "credit": "빅토르 위고 (원출처 확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "희망",
-          "밤"
-        ],
-        "note": "위고의 명언으로 널리 유통되지만, 어느 작품인지 확인되지 않음.",
-        "variant": ""
-      },
-      {
-        "id": "s4-07",
-        "set": 4,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "치지 않은 슛은 백 번을 쏘아도 들어가지 않는다.",
-        "en": "You miss one hundred percent of the shots you don't take.",
-        "credit": "웨인 그레츠키 (원출처 확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "시도",
-          "용기"
-        ],
-        "note": "1983년 인터뷰에서 한 말로 전해지지만, 인터뷰 원문 확인이 어려움.",
-        "variant": ""
-      },
-      {
-        "id": "s4-08",
-        "set": 4,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "인생은 가까이서 보면 비극이지만, 멀리서 보면 희극이다.",
-        "en": "",
-        "credit": "찰리 채플린 (원출처 확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "삶",
-          "거리"
-        ],
-        "note": "채플린의 말로 널리 유통되지만, 어느 인터뷰·저서인지 확인되지 않음.",
-        "variant": ""
-      },
-      {
-        "id": "s4-09",
-        "set": 4,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "괜찮은 척하는 데도 체력이 든다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "감정",
-          "버팀"
-        ],
-        "note": "SNS에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "s4-10",
-        "set": 4,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "부모가 되고 나서야 아버지의 뒷모습을 이해하게 된다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "부모",
-          "이해"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      }
-    ]
+    "id": "x-04",
+    "platform": "x",
+    "author": "@auesea",
+    "authorName": "auesea",
+    "text": "거절해도 된다. 이기적이여도 된다. 항상 착한사람일 필요는 없다. 가끔 욕심내도 된다. 눈치보지 말자. 만나면 불편한 사람 이유없이 날 힘들게하는 사람 스트레스 받아가면서 굳이 그 인연을 이어갈 필요는 없다. 피할수없다면 서서히 멀어져라. 괜찮다. 이렇게 살아도. 그러니 너무 신경쓰지 말자.",
+    "postedAt": "2022-07-30",
+    "collectedAt": "2026-12-24",
+    "topic": "관계·위로",
+    "url": "https://x.com/auesea/status/1553528379051491328",
+    "likes": 8700,
+    "likesRaw": "8.7k",
+    "shares": 5500,
+    "sharesRaw": "5.5k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": 966,
+    "bookmarksRaw": "966",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": "조회수는 X가 2022년 12월 이전 게시물에 대해 집계하지 않아 미공개"
   },
   {
-    "id": 5,
-    "items": [
-      {
-        "id": "s5-01",
-        "set": 5,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "네가 오후 네 시에 온다면, 나는 세 시부터 행복해지기 시작할 거야.",
-        "en": "",
-        "credit": "『어린 왕자』 · 생텍쥐페리",
-        "status": "verified",
-        "keywords": [
-          "기다림",
-          "설렘"
-        ],
-        "note": "21장 여우의 대사.",
-        "variant": ""
-      },
-      {
-        "id": "s5-02",
-        "set": 5,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "너 자신을 알라.",
-        "en": "",
-        "credit": "델포이 아폴론 신전 비문 · 소크라테스가 인용",
-        "status": "verified",
-        "keywords": [
-          "자기",
-          "앎"
-        ],
-        "note": "델포이 신전에 새겨진 비문으로 전하며, 소크라테스가 즐겨 인용했다고 전해진다.",
-        "variant": ""
-      },
-      {
-        "id": "s5-03",
-        "set": 5,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "진정한 발견은 새로운 풍경을 보는 것이 아니라, 새로운 눈으로 보는 것이다.",
-        "en": "",
-        "credit": "마르셀 프루스트 · 『갇힌 여인』",
-        "status": "verified",
-        "keywords": [
-          "시선",
-          "여행"
-        ],
-        "note": "『잃어버린 시간을 찾아서』 중 『갇힌 여인』의 문장.",
-        "variant": "번역에 따라 ‘유일한 진정한 여행은 다른 눈을 갖는 것’으로도 유통."
-      },
-      {
-        "id": "s5-04",
-        "set": 5,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "살아야 할 이유가 있는 사람은 거의 어떤 ‘어떻게’도 견딘다.",
-        "en": "He who has a why to live can bear almost any how.",
-        "credit": "프리드리히 니체 · 『우상의 황혼』",
-        "status": "verified",
-        "keywords": [
-          "이유",
-          "견딤"
-        ],
-        "note": "『우상의 황혼』 잠언 12절. 빅토르 프랭클이 『죽음의 수용소에서』에서 인용해 널리 알려졌다.",
-        "variant": ""
-      },
-      {
-        "id": "s5-05",
-        "set": 5,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "우리는 반복하는 행동의 결과다. 그러므로 탁월함은 행위가 아니라 습관이다.",
-        "en": "",
-        "credit": "아리스토텔레스 · 『니코마코스 윤리학』(의역)",
-        "status": "unclear",
-        "keywords": [
-          "습관",
-          "반복"
-        ],
-        "note": "윤리학의 취지를 옮긴 문장으로 널리 유통. 원문 표현과는 차이가 있음.",
-        "variant": ""
-      },
-      {
-        "id": "s5-06",
-        "set": 5,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "배우고 때때로 익히면 또한 기쁘지 아니한가.",
-        "en": "",
-        "credit": "『논어』 · 공자",
-        "status": "verified",
-        "keywords": [
-          "배움",
-          "기쁨"
-        ],
-        "note": "학이편 첫 구절 ‘학이시습지 불역열호(學而時習之 不亦說乎)’.",
-        "variant": ""
-      },
-      {
-        "id": "s5-07",
-        "set": 5,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "시간이 없어서가 아니라, 마음을 내지 않는 것이다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "시간",
-          "마음"
-        ],
-        "note": "SNS에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      },
-      {
-        "id": "s5-08",
-        "set": 5,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "나이 드는 건 새로 배우는 일보다, 이미 아는 것을 내려놓는 일이 많아지는 것이다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "나이",
-          "비움"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      }
-    ]
+    "id": "x-05",
+    "platform": "x",
+    "author": "@xixyol1",
+    "authorName": "고요",
+    "text": "밤의 나",
+    "postedAt": "2024-10-20",
+    "collectedAt": "2026-12-24",
+    "topic": "에세이·감성",
+    "url": "https://x.com/xixyol1/status/1848011775591289223",
+    "likes": 89000,
+    "likesRaw": "89k",
+    "shares": 9600,
+    "sharesRaw": "9.6k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 7500000,
+    "viewsRaw": "7.5M",
+    "bookmarks": 4800,
+    "bookmarksRaw": "4.8k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
   },
   {
-    "id": 6,
-    "items": [
-      {
-        "id": "s6-01",
-        "set": 6,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "아름다움이 세상을 구원할 것이다.",
-        "en": "",
-        "credit": "『백치』 · 표도르 도스토옙스키",
-        "status": "verified",
-        "keywords": [
-          "아름다움",
-          "구원"
-        ],
-        "note": "1869년 발표. 미시킨 공작이 한 말로 이폴리트가 인용하는 대목(3부 5장). ‘미가 세상을 구원한다’로도 옮긴다.",
-        "variant": "번역에 따라 ‘아름다움이 세상을 구원하리라’로도 유통."
-      },
-      {
-        "id": "s6-02",
-        "set": 6,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "세상은 모든 사람을 부수지만, 그 뒤에 많은 사람이 부서진 자리에서 더 강해진다.",
-        "en": "",
-        "credit": "『무기여 잘 있거라』 · 어니스트 헤밍웨이",
-        "status": "verified",
-        "keywords": [
-          "상처",
-          "회복"
-        ],
-        "note": "1929년 발표. ‘세상은 모든 사람을 부순다’로도 옮긴다.",
-        "variant": ""
-      },
-      {
-        "id": "s6-03",
-        "set": 6,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "까마득한 날에 하늘이 처음 열리고 어디 닭 우는 소리 들렸으랴.",
-        "en": "",
-        "credit": "이육사 · 「광야」",
-        "status": "verified",
-        "keywords": [
-          "광야",
-          "겨레"
-        ],
-        "note": "이육사의 유고시. 1945년 12월 17일 『자유신문』에 처음 공개됐다.",
-        "variant": ""
-      },
-      {
-        "id": "s6-04",
-        "set": 6,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "모든 동물은 평등하다. 그러나 어떤 동물은 다른 동물보다 더 평등하다.",
-        "en": "",
-        "credit": "『동물농장』 · 조지 오웰",
-        "status": "verified",
-        "keywords": [
-          "평등",
-          "풍자"
-        ],
-        "note": "1945년 발표. 돼지들이 내건 계명이 바뀐 뒤의 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-05",
-        "set": 6,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "우리가 삶의 의미를 묻는 것이 아니라, 삶이 우리에게 던지는 질문에 우리가 대답해야 한다.",
-        "en": "",
-        "credit": "빅터 프랭클 · 『죽음의 수용소에서』",
-        "status": "verified",
-        "keywords": [
-          "의미",
-          "삶"
-        ],
-        "note": "1946년 발표. 삶이 던지는 질문에 답하라는 의미치료의 핵심 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-06",
-        "set": 6,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "어린아이의 사랑은 ‘나는 사랑받기 때문에 사랑한다’이고, 어른의 사랑은 ‘나는 사랑하기 때문에 사랑받는다’이다.",
-        "en": "",
-        "credit": "에리히 프롬 · 『사랑의 기술』",
-        "status": "verified",
-        "keywords": [
-          "사랑",
-          "성숙"
-        ],
-        "note": "1956년 발표. 어린아이의 사랑과 어른의 사랑을 가르는 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-07",
-        "set": 6,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "내 머리 위의 별이 빛나는 하늘과 내 마음속의 도덕 법칙, 이 두 가지는 내 마음을 늘 새로운 경외심으로 채운다.",
-        "en": "",
-        "credit": "이마누엘 칸트 · 『실천이성비판』",
-        "status": "verified",
-        "keywords": [
-          "경외",
-          "도덕"
-        ],
-        "note": "1788년 발표. 결론부의 문장. 원문은 ‘내 위의 별이 빛나는 하늘과 내 안의 도덕 법칙’.",
-        "variant": ""
-      },
-      {
-        "id": "s6-08",
-        "set": 6,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "어둠은 어둠을 몰아낼 수 없다. 오직 빛만이 그러할 수 있다. 미움은 미움을 몰아낼 수 없다. 오직 사랑만이 그러할 수 있다.",
-        "en": "Darkness cannot drive out darkness; only light can do that. Hate cannot drive out hate; only love can do that.",
-        "credit": "마틴 루터 킹 주니어 · 『Strength to Love』(1963)",
-        "status": "verified",
-        "keywords": [
-          "빛",
-          "사랑"
-        ],
-        "note": "1963년 설교집 『Strength to Love』에 실린 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-09",
-        "set": 6,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "용기는 두려움이 없는 것이 아니라, 두려움을 이겨내는 능력이다.",
-        "en": "I learned that courage was not the absence of fear, but the triumph over it.",
-        "credit": "넬슨 만델라 · 『Long Walk to Freedom』(1994)",
-        "status": "verified",
-        "keywords": [
-          "용기",
-          "두려움"
-        ],
-        "note": "1994년 자서전 『Long Walk to Freedom』의 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-10",
-        "set": 6,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "나는 오래전부터 천국을 도서관의 모습으로 상상해 왔다.",
-        "en": "I have always imagined that Paradise will be a kind of library.",
-        "credit": "호르헤 루이스 보르헤스 · 시 「선물들」",
-        "status": "verified",
-        "keywords": [
-          "책",
-          "천국"
-        ],
-        "note": "1960년 시 「선물들(Poema de los dones)」. 스페인어 원문은 ‘천국을 도서관의 형태로 상상했다’는 구절.",
-        "variant": ""
-      },
-      {
-        "id": "s6-11",
-        "set": 6,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "일에서 가장 고마운 사람은 잘해 줘서 기억나는 사람이 아니라, 내가 틀렸을 때 바로 말해 주는 사람이다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "일",
-          "동료"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-12",
-        "set": 6,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "마흔이 지나면 친구는 늘리는 일보다, 꾸준히 안부 묻는 사람 몇 명을 지키는 일이 중요해진다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "친구",
-          "마흔"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-13",
-        "set": 6,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "좋은 부모가 되려고 애쓰다 보면 정작 아이가 무슨 걱정을 하는지는 놓친다. 오늘 하루 어땠는지 묻는 것으로 충분할 때가 많다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "부모",
-          "아이"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s6-14",
-        "set": 6,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "누군가를 이해한다는 건, 그 사람의 사정을 다 알게 되는 게 아니라 모르는 채로 편들어 주는 일이다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "이해",
-          "관계"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      }
-    ]
+    "id": "x-06",
+    "platform": "x",
+    "author": "@xixyol1",
+    "authorName": "고요",
+    "text": "나쁜 하루도 고작 24시간이면",
+    "postedAt": "2025-09-17",
+    "collectedAt": "2026-12-24",
+    "topic": "위로",
+    "url": "https://x.com/xixyol1/status/1968316613847122168",
+    "likes": 13000,
+    "likesRaw": "13k",
+    "shares": 3300,
+    "sharesRaw": "3.3k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 2500000,
+    "viewsRaw": "2.5M",
+    "bookmarks": 1400,
+    "bookmarksRaw": "1.4k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
   },
   {
-    "id": 7,
-    "items": [
-      {
-        "id": "s7-01",
-        "set": 7,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "내가 나비의 꿈을 꾼 것인지, 나비가 나의 꿈을 꾸는 것인지 알지 못하겠다.",
-        "en": "",
-        "credit": "『장자』 · 「제물론」",
-        "status": "verified",
-        "keywords": [
-          "꿈",
-          "나비"
-        ],
-        "note": "제물론 ‘호접몽(胡蝶夢)’의 결구. ‘내가 나비인지 나비가 나인지’로도 옮긴다.",
-        "variant": ""
-      },
-      {
-        "id": "s7-02",
-        "set": 7,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "별 하나에 추억과 별 하나에 사랑과 별 하나에 쓸쓸함과",
-        "en": "",
-        "credit": "윤동주 · 「별 헤는 밤」",
-        "status": "verified",
-        "keywords": [
-          "별",
-          "추억"
-        ],
-        "note": "1941년작. 시집 『하늘과 바람과 별과 시』(1948)에 실렸다.",
-        "variant": ""
-      },
-      {
-        "id": "s7-03",
-        "set": 7,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "님은 갔습니다. 아아, 사랑하는 나의 님은 갔습니다.",
-        "en": "",
-        "credit": "한용운 · 「님의 침묵」",
-        "status": "verified",
-        "keywords": [
-          "이별",
-          "님"
-        ],
-        "note": "1926년 시집 『님의 침묵』의 첫 연.",
-        "variant": ""
-      },
-      {
-        "id": "s7-04",
-        "set": 7,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "원고는 타지 않는다.",
-        "en": "",
-        "credit": "『마스터와 마가리타』 · 미하일 불가코프",
-        "status": "verified",
-        "keywords": [
-          "원고",
-          "불멸"
-        ],
-        "note": "1928~1940년에 쓰여 1966~67년에 발표된 소설. 악마 볼란드의 말.",
-        "variant": ""
-      },
-      {
-        "id": "s7-05",
-        "set": 7,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "인생은 고통과 권태 사이를 오가는 시계추와 같다.",
-        "en": "",
-        "credit": "아르투어 쇼펜하우어 · 『의지와 표상으로서의 세계』",
-        "status": "verified",
-        "keywords": [
-          "인생",
-          "권태"
-        ],
-        "note": "1819년 발표. ‘인생은 고통과 권태 사이를 오가는 시계추’라는 유명한 비유.",
-        "variant": ""
-      },
-      {
-        "id": "s7-06",
-        "set": 7,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "인간의 모든 지혜는 ‘기다리라, 희망하라’ 이 두 단어에 담겨 있다.",
-        "en": "",
-        "credit": "알렉상드르 뒤마 · 『몬테크리스토 백작』",
-        "status": "verified",
-        "keywords": [
-          "기다림",
-          "희망"
-        ],
-        "note": "1844년 발표. 소설의 마지막 문장 ‘기다리라, 그리고 희망하라’를 옮긴 것.",
-        "variant": ""
-      },
-      {
-        "id": "s7-07",
-        "set": 7,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "가장 좋은 복수는 상대방처럼 되지 않는 것이다.",
-        "en": "",
-        "credit": "마르쿠스 아우렐리우스 · 『명상록』",
-        "status": "verified",
-        "keywords": [
-          "복수",
-          "품위"
-        ],
-        "note": "6권 6절. ‘가장 좋은 복수는 그들과 닮지 않는 것’으로도 옮긴다.",
-        "variant": ""
-      },
-      {
-        "id": "s7-08",
-        "set": 7,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "당신의 동의 없이는 아무도 당신을 열등하게 만들 수 없다.",
-        "en": "No one can make you feel inferior without your consent.",
-        "credit": "엘리너 루스벨트 (원출처 확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "존엄",
-          "동의"
-        ],
-        "note": "1935년 백악관 기자회견 발언을 바탕으로 1940년 『Reader’s Digest』에 이 문장이 실렸다. 루스벨트가 직접 이 문장을 쓴 기록은 확인되지 않음.",
-        "variant": "‘아무도 당신의 동의 없이 당신을 열등감 느끼게 할 수 없다’로도 유통."
-      },
-      {
-        "id": "s7-09",
-        "set": 7,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "인생은 우리가 산 것이 아니라, 기억하는 것이며, 그 기억을 어떻게 되새겨 이야기하느냐이다.",
-        "en": "Life is not what one lived, but what one remembers and how one remembers it in order to recount it.",
-        "credit": "가브리엘 가르시아 마르케스 · 『살기 위해 이야기하다』(2002)",
-        "status": "verified",
-        "keywords": [
-          "기억",
-          "인생"
-        ],
-        "note": "2002년 회고록 『살기 위해 이야기하다(Living to Tell the Tale)』의 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s7-10",
-        "set": 7,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "약한 자는 결코 용서하지 못한다. 용서는 강한 자의 덕목이다.",
-        "en": "The weak can never forgive. Forgiveness is the attribute of the strong.",
-        "credit": "마하트마 간디 · 『Young India』(1931)",
-        "status": "verified",
-        "keywords": [
-          "용서",
-          "강함"
-        ],
-        "note": "1931년 3월 26일 카라치 기자회견. 『Young India』 1931년 4월 2일자에 실렸다.",
-        "variant": ""
-      },
-      {
-        "id": "s7-11",
-        "set": 7,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "사십 대의 피로는 잠으로 풀리지 않는다. 해야 할 일 목록에서 한두 개를 덜어내야 풀린다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "피로",
-          "우선순위"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s7-12",
-        "set": 7,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "단골이 되는 건 맛 때문만이 아니다. 내 사정을 묻지 않고 반갑게 맞아 주는 사람이 있기 때문이다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "단골",
-          "사람"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s7-13",
-        "set": 7,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "실수는 빨리 인정할수록 작아진다. 하루 미루면 변명이 되고, 한 달 미루면 관계가 된다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "실수",
-          "관계"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s7-14",
-        "set": 7,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "다 잘해 주는 사람보다, 내가 싫은 건 싫다고 말해 주는 사람이 오래 간다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "관계",
-          "솔직함"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      }
-    ]
+    "id": "x-07",
+    "platform": "x",
+    "author": "@xixyol1",
+    "authorName": "고요",
+    "text": "불교 용어에 ‘시절 인연’이라는 게 있대요. 그게 무슨 말이냐면 모든 인연에는 오고 가는 시기, 때가 있다는 뜻이래요. 굳이 애쓰지 않아도 만나게 될 인연은 만나게 되고, 애를 써도 만나지 못할 인연은 만나지 못한다는.",
+    "postedAt": "2025-08-05",
+    "collectedAt": "2026-12-24",
+    "topic": "인생·인연",
+    "url": "https://x.com/xixyol1/status/1952684144527630722",
+    "likes": 17000,
+    "likesRaw": "17k",
+    "shares": 5500,
+    "sharesRaw": "5.5k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 1700000,
+    "viewsRaw": "1.7M",
+    "bookmarks": 4100,
+    "bookmarksRaw": "4.1k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
   },
   {
-    "id": 8,
-    "items": [
-      {
-        "id": "s8-01",
-        "set": 8,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "모란이 피기까지는 나는 아직 나의 봄을 기다리고 있을 테요.",
-        "en": "",
-        "credit": "김영랑 · 「모란이 피기까지는」",
-        "status": "verified",
-        "keywords": [
-          "기다림",
-          "봄"
-        ],
-        "note": "1934년 4월 『문학』 3호에 발표. 『영랑시집』(1935)에 수록됐다.",
-        "variant": ""
-      },
-      {
-        "id": "s8-02",
-        "set": 8,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "넓은 벌 동쪽 끝으로 옛이야기 지줄대는 실개천이 휘돌아 나가고",
-        "en": "",
-        "credit": "정지용 · 「향수」",
-        "status": "verified",
-        "keywords": [
-          "고향",
-          "그리움"
-        ],
-        "note": "1923년에 쓰고 1927년 3월 『조선지광』 65호에 발표한 시의 첫 구절.",
-        "variant": ""
-      },
-      {
-        "id": "s8-03",
-        "set": 8,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "지식은 전달될 수 있지만, 지혜는 전달될 수 없다.",
-        "en": "",
-        "credit": "『싯다르타』 · 헤르만 헤세",
-        "status": "verified",
-        "keywords": [
-          "지혜",
-          "배움"
-        ],
-        "note": "1922년 발표. 고빈다와의 마지막 대화.",
-        "variant": ""
-      },
-      {
-        "id": "s8-04",
-        "set": 8,
-        "category": "book",
-        "categoryLabel": "책·출판 발췌",
-        "text": "장미는 다른 이름으로 불려도 향기는 그대로다.",
-        "en": "",
-        "credit": "『로미오와 줄리엣』 · 윌리엄 셰익스피어",
-        "status": "verified",
-        "keywords": [
-          "이름",
-          "본질"
-        ],
-        "note": "2막 2장 줄리엣의 대사. 원문 “That which we call a rose by any other name would smell as sweet.”",
-        "variant": ""
-      },
-      {
-        "id": "s8-05",
-        "set": 8,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "세 사람이 길을 가면 그중에 반드시 내 스승이 있다.",
-        "en": "",
-        "credit": "공자 · 『논어』 「술이편」",
-        "status": "verified",
-        "keywords": [
-          "배움",
-          "스승"
-        ],
-        "note": "술이편 ‘삼인행 필유아사언(三人行 必有我師焉)’. ‘세 사람이 가면 반드시 스승이 있다’로도 옮긴다.",
-        "variant": ""
-      },
-      {
-        "id": "s8-06",
-        "set": 8,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "우리는 탐험을 멈추지 않을 것이다. 모든 탐험의 끝은 출발한 곳에 도착해, 그곳을 처음으로 아는 것이다.",
-        "en": "",
-        "credit": "T. S. 엘리엇 · 「작은 기딩」",
-        "status": "verified",
-        "keywords": [
-          "탐험",
-          "출발"
-        ],
-        "note": "1942년 시 「작은 기딩(Little Gidding)」. 『네 사중주』에 수록됐다.",
-        "variant": ""
-      },
-      {
-        "id": "s8-07",
-        "set": 8,
-        "category": "author",
-        "categoryLabel": "작가·철학자 명언",
-        "text": "산은 산이요, 물은 물이요.",
-        "en": "",
-        "credit": "성철 스님 · 1981년 종정 추대 법어",
-        "status": "verified",
-        "keywords": [
-          "산",
-          "깨달음"
-        ],
-        "note": "1981년 1월 20일 조계종 종정 추대에 즈음해 해인사에서 내린 법어. ‘산은 산이요 물은 물이로다’로 전한다.",
-        "variant": ""
-      },
-      {
-        "id": "s8-08",
-        "set": 8,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "우리는 모두 시궁창에 있지만, 그중 몇몇은 별을 보고 있다.",
-        "en": "We are all in the gutter, but some of us are looking at the stars.",
-        "credit": "오스카 와일드 · 『레이디 윈더미어의 부채』(1892)",
-        "status": "verified",
-        "keywords": [
-          "별",
-          "희망"
-        ],
-        "note": "1892년 희곡 『레이디 윈더미어의 부채』의 대사.",
-        "variant": ""
-      },
-      {
-        "id": "s8-09",
-        "set": 8,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "세상은 고통으로 가득하지만, 그 고통을 극복하는 일도 가득하다.",
-        "en": "Although the world is full of suffering, it is full also of the overcoming of it.",
-        "credit": "헬렌 켈러 · 『Optimism』(1903)",
-        "status": "verified",
-        "keywords": [
-          "고통",
-          "극복"
-        ],
-        "note": "1903년 에세이 『Optimism』의 문장. ‘세상은 고난으로 가득하지만 그것을 극복하는 일도 가득하다’로도 옮긴다.",
-        "variant": ""
-      },
-      {
-        "id": "s8-10",
-        "set": 8,
-        "category": "global",
-        "categoryLabel": "영문·해외 번역",
-        "text": "시도하라. 실패하라. 다시 시도하라. 더 나은 방식으로 실패하라.",
-        "en": "Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.",
-        "credit": "새뮤얼 베케트 · 『Worstward Ho』(1983)",
-        "status": "verified",
-        "keywords": [
-          "실패",
-          "시도"
-        ],
-        "note": "1983년 산문 『Worstward Ho』의 마지막 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s8-11",
-        "set": 8,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "월급이 오르면 삶이 편해질 줄 알았다. 삶을 편하게 만든 건 소비를 줄이고, 비교를 멈춘 것이었다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "소비",
-          "비교"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s8-12",
-        "set": 8,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "나이는 몸이 아니라 약속을 줄이는 방식으로 온다. 그래도 만나고 싶은 사람이 남아 있으면 아직 괜찮다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "나이",
-          "관계"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s8-13",
-        "set": 8,
-        "category": "life",
-        "categoryLabel": "사람·일상 문장",
-        "text": "부모님이 건강하실 때는 안부 전화가 숙제처럼 느껴질 때도 있다. 그런데 그 전화를 못 하게 되는 날이 반드시 온다.",
-        "en": "",
-        "credit": "글반장 편집부 · 신규 작성",
-        "status": "verified",
-        "keywords": [
-          "부모",
-          "안부"
-        ],
-        "note": "외부 출처 없이 편집부에서 새로 쓴 문장.",
-        "variant": ""
-      },
-      {
-        "id": "s8-14",
-        "set": 8,
-        "category": "sns",
-        "categoryLabel": "SNS·온라인",
-        "text": "기억에 남는 선물은 비싼 것이 아니라, 내가 한 말을 기억했다는 증거다.",
-        "en": "",
-        "credit": "출처 불분명 (확인 필요)",
-        "status": "unclear",
-        "keywords": [
-          "선물",
-          "기억"
-        ],
-        "note": "SNS·온라인에서 도는 문장. 원출처·작성자 미확인.",
-        "variant": ""
-      }
-    ]
+    "id": "x-08",
+    "platform": "x",
+    "author": "@PacersKorea",
+    "authorName": "고윤",
+    "text": "사회생활에 지쳐 번아웃이 왔다면.. 1. 신체적 쉼 → 7+hrs 숙면하기 2. 정신적 쉼 → ToDoList & 명상 3. 관계적 쉼 → 굿피플in배드피플out 4. 존재적 쉼 → 봉사 & 진짜하고픈일 5. 감각적 쉼 → SNS휴식 & 알림끄기 6. 자연적 쉼 → 햇빛, 산책, 여행, 자연 7. 해소적 쉼 → 대화 & 힘든 감정적기",
+    "postedAt": "2022-12-28",
+    "collectedAt": "2026-12-24",
+    "topic": "자기계발·위로",
+    "url": "https://x.com/PacersKorea/status/1608025087143182337",
+    "likes": 8100,
+    "likesRaw": "8.1k",
+    "shares": 8700,
+    "sharesRaw": "8.7k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 783000,
+    "viewsRaw": "783k",
+    "bookmarks": 2600,
+    "bookmarksRaw": "2.6k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
+  },
+  {
+    "id": "x-09",
+    "platform": "x",
+    "author": "@Studyhelp_foru",
+    "authorName": "S의 공부자극",
+    "text": "힘들고 지쳤다는 건 노력했다는 증거. 슬럼프가 왔다는 건 열정적이었다는 증거. 실패했다는 건 도전했다는 증거. 긴장된다는 건 그만큼 진심의 증거. 그만둘까는 건 지금까지 희망을 버리지 않고있던 증거.",
+    "postedAt": "2022-09-12",
+    "collectedAt": "2026-12-24",
+    "topic": "명언·조언",
+    "url": "https://x.com/Studyhelp_foru/status/1569301030382469121",
+    "likes": 4700,
+    "likesRaw": "4.7k",
+    "shares": 3100,
+    "sharesRaw": "3.1k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": 674,
+    "bookmarksRaw": "674",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": "조회수는 X가 2022년 12월 이전 게시물에 대해 집계하지 않아 미공개"
+  },
+  {
+    "id": "x-10",
+    "platform": "x",
+    "author": "@Studyhelp_foru",
+    "authorName": "S의 공부자극",
+    "text": "가장 무능한 사람들은 자신이 '해야할 일'을 해야하는 시기에 '하고싶은 일'을 한다.",
+    "postedAt": "2022-09-05",
+    "collectedAt": "2026-12-24",
+    "topic": "명언·조언",
+    "url": "https://x.com/Studyhelp_foru/status/1566703928577667072",
+    "likes": 5700,
+    "likesRaw": "5.7k",
+    "shares": 4400,
+    "sharesRaw": "4.4k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": 687,
+    "bookmarksRaw": "687",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": "조회수는 X가 2022년 12월 이전 게시물에 대해 집계하지 않아 미공개"
+  },
+  {
+    "id": "x-11",
+    "platform": "x",
+    "author": "@6032ky",
+    "authorName": "태양중심",
+    "text": "NASA 우주과학 센터에는 벌들이 그려진 포스터가 있는데, 거기에는 이렇게 적혀 있습니다. \"벌의 공기역학적 몸은 날기에 적합하지 않지만, 벌이 이 사실을 모른다는 게 다행입니다.\" 물리 법칙, 즉 공기역학 원리에 따르면 날개폭은 너무 작아서 거대한 몸을 공중에 떠 있을 수 없지만, 벌은 그것을 모릅니다. 벌은 물리학이나 논리에 대해 아무것도 모릅니다. 그럼에도 불구하고 날아오릅니다. 이것이 바로 우리 모두가 할 수 있는 일입니다. 어떤 어려움에 직면하든, 어떤 상황에서든 언제든 날아올라 승리하세요. 벌이 되세요. 날개의 크기에 상관없이, 날고 삶을 즐기세요.",
+    "postedAt": "2025-10-24",
+    "collectedAt": "2026-12-24",
+    "topic": "위로·용기",
+    "url": "https://x.com/6032ky/status/1981663989777232073",
+    "likes": 12000,
+    "likesRaw": "12k",
+    "shares": 4400,
+    "sharesRaw": "4.4k",
+    "comments": null,
+    "commentsRaw": null,
+    "views": 2500000,
+    "viewsRaw": "2.5M",
+    "bookmarks": 3000,
+    "bookmarksRaw": "3k",
+    "metricsSource": "xoutlier 집계(2026-10-17~18 스캔) · X 원문 페이지 직접 재확인은 로그인 필요",
+    "note": ""
+  },
+  {
+    "id": "th-01",
+    "platform": "threads",
+    "author": "@amhaengeosa.kr",
+    "authorName": "암행어사",
+    "text": "미안해 하지마 고마워 사랑해",
+    "postedAt": "2026-12-23",
+    "collectedAt": "2026-12-24",
+    "topic": "위로",
+    "url": "https://www.threads.com/@amhaengeosa.kr/post/DhSiPRBEeG8",
+    "likes": 38300,
+    "likesRaw": "38.3K",
+    "shares": 1300,
+    "sharesRaw": "1.3K",
+    "comments": 186,
+    "commentsRaw": "186",
+    "views": 459000,
+    "viewsRaw": "459K",
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Threads 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "th-02",
+    "platform": "threads",
+    "author": "@thinker_kim",
+    "authorName": "김종원 작가",
+    "text": "좋은 생각을 자주 하자.\n그럼 그 생각이 내 안에 녹아들어서\n저절로 나도 좋은 사람이 되더라.\n굳이 자신을 나쁘게 만들 필요는 없으니\n오늘도 좋은 생각만 하는 거야.\n— 김종원",
+    "postedAt": "2026-12-24",
+    "collectedAt": "2026-12-24",
+    "topic": "인생·마음가짐",
+    "url": "https://www.threads.com/@thinker_kim/post/DhUvaYAmcx5",
+    "likes": 60,
+    "likesRaw": "60",
+    "shares": 6,
+    "sharesRaw": "6",
+    "comments": 1,
+    "commentsRaw": "1",
+    "views": 831,
+    "viewsRaw": "831",
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Threads 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "th-03",
+    "platform": "threads",
+    "author": "@thinker_kim",
+    "authorName": "김종원 작가",
+    "text": "부탁을 '잘'하는 사람들에게는 특징이 하나 있다. 누구나 간혹 이런 생각을 한다. 교류가 별로 없던 사람들이 갑자기 찾아와서, '좋아요'를 누르거나 '댓글'을 달면 저절로 이런 생각이 든다. \"또 무슨 부탁을 하려고 그러는 거지?\" 하지만 어떤 시기에 몰아서 관심을 쏟지 않고, 꾸준히 관심을 보여준 사람에게는 저절로 이런 생각이 든다. \"이 사람은 어떤 부탁을 해도 꼭 들어주고 싶다. 제발 내게 부탁을 좀 해줬으면 좋겠다. 뭐라고 주고 싶네.\" 뭐든 갑자기 무언가를 얻으려고 하면 실패할 가능성이 매우 높다. 정말 부탁을 '잘'하는 사람들은 그래서 오히려 좋은 마음만 전하지 부탁은 거의 하지 않는다. 물론 부탁하는 마음은 누구나 절실하겠지만, 그 마음이 절실할수록 일상에서 꾸준히 정성을 다해 마음을 전해야 한다. 전하지 않아도 통하는 마음도 있지만, 전하면 전할수록 그 마음을 더 잘 알 수 있게 되니까.\n— 김종원",
+    "postedAt": "2026-12-24",
+    "collectedAt": "2026-12-24",
+    "topic": "관계·처세",
+    "url": "https://www.threads.com/@thinker_kim/post/DhUkHHnGbNV",
+    "likes": 61,
+    "likesRaw": "61",
+    "shares": 5,
+    "sharesRaw": "5",
+    "comments": 4,
+    "commentsRaw": "4",
+    "views": 832,
+    "viewsRaw": "832",
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Threads 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "th-04",
+    "platform": "threads",
+    "author": "@thinker_kim",
+    "authorName": "김종원 작가",
+    "text": "기분이 나빠서 참아야 할 정도의 무례한 행동을 상대방이 할 땐, 참지 말고 단호하게 말해줘야 해. 참고 지나가려는 네 마음은 예뻐. 하지만 한 번 참기 시작하면, 같은 일이 생길 때마다 또 참아야 해. 인내력은 소중한 거니까. 그럴 가치가 있는 곳에 써야 해.\n— 김종원",
+    "postedAt": "2026-12-24",
+    "collectedAt": "2026-12-24",
+    "topic": "관계·위로",
+    "url": "https://www.threads.com/@thinker_kim/post/DhUheZiGQia",
+    "likes": 58,
+    "likesRaw": "58",
+    "shares": 5,
+    "sharesRaw": "5",
+    "comments": 4,
+    "commentsRaw": "4",
+    "views": 1000,
+    "viewsRaw": "1K",
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Threads 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "th-05",
+    "platform": "threads",
+    "author": "@thinker_kim",
+    "authorName": "김종원 작가",
+    "text": "주변에 친하다는 이유로 나를 함부로 대하는 사람이 있다면, 그는 결코 달라지지 않으니 관계를 정리하는 게 좋다. 그는 친하다는 이유로 당신을 함부로 대하는 게 아니라, 함부로 대하고 싶어서 친한 척을 하는 것이기 때문이다. 기억하자, 정상이 아닌 사람은 정상적인 사고로 이해할 수 없다.\n<어른의 관계를 가꾸는 100일 필사 노트>, 김종원",
+    "postedAt": "2026-12-24",
+    "collectedAt": "2026-12-24",
+    "topic": "관계",
+    "url": "https://www.threads.com/@thinker_kim/post/DhULUcrmZyB",
+    "likes": 68,
+    "likesRaw": "68",
+    "shares": 10,
+    "sharesRaw": "10",
+    "comments": 2,
+    "commentsRaw": "2",
+    "views": 989,
+    "viewsRaw": "989",
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Threads 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "ig-01",
+    "platform": "instagram",
+    "author": "@type4graphic",
+    "authorName": "하상욱 (시팔이)",
+    "text": "나중에 시험문제 정답이 될 날을 살고 있다.",
+    "postedAt": "2018-04-27",
+    "collectedAt": "2026-12-24",
+    "topic": "공감·시",
+    "url": "https://www.instagram.com/p/BiEgl_3D18q/",
+    "likes": 38100,
+    "likesRaw": "38.1K",
+    "shares": null,
+    "sharesRaw": null,
+    "comments": 384,
+    "commentsRaw": "384",
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Instagram 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "ig-02",
+    "platform": "instagram",
+    "author": "@giverlife9010_official",
+    "authorName": "전대진 작가",
+    "text": "오늘은 몇번째 글이 가장 공감됐나요?\n\n사람은 말 때문에 흥하고,\n말 때문에 망한다는 말이 있습니다.\n\n말을 함부로 하거나 말이 거친 사람이 곁에 있으면\n마음이 불편합니다. 빨리 자리를 뜨고 싶어집니다.\n\n말을 부드럽고 따뜻하게 하는 사람 곁에 있으면\n마음이 편안해집니다. 시간도 잘 갑니다.\n\n어른이 될 수록 말을 아끼게 됩니다.\n말의 무게를 알아간다는 뜻이겠지요.\n\n말.. 이왕 하는 거라면\n좋은 말을 많이 하고 싶습니다.\n\n전대진 드림.",
+    "postedAt": "2020-07-29",
+    "collectedAt": "2026-12-24",
+    "topic": "관계·말",
+    "url": "https://www.instagram.com/p/CDQZ_vYlmhI/",
+    "likes": 1003,
+    "likesRaw": "1,003",
+    "shares": null,
+    "sharesRaw": null,
+    "comments": 66,
+    "commentsRaw": "66",
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Instagram 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "ig-03",
+    "platform": "instagram",
+    "author": "@giverlife9010_official",
+    "authorName": "전대진 작가",
+    "text": "아닌 사람을 어찌하리.. 아닌 건 아닌 거다.",
+    "postedAt": "2020-08-19",
+    "collectedAt": "2026-12-24",
+    "topic": "관계",
+    "url": "https://www.instagram.com/p/CEGcVG-l6qp/",
+    "likes": 979,
+    "likesRaw": "979",
+    "shares": null,
+    "sharesRaw": null,
+    "comments": 29,
+    "commentsRaw": "29",
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Instagram 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "ig-04",
+    "platform": "instagram",
+    "author": "@dong02insta",
+    "authorName": "이동영 작가",
+    "text": "상대방은 나의 소유가 아니다. 나 역시 상대에게 마찬가지이다.",
+    "postedAt": "2018-08-28",
+    "collectedAt": "2026-12-24",
+    "topic": "관계",
+    "url": "https://www.instagram.com/p/BnBYHylHCp0/",
+    "likes": 879,
+    "likesRaw": "879",
+    "shares": null,
+    "sharesRaw": null,
+    "comments": 38,
+    "commentsRaw": "38",
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Instagram 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
+  },
+  {
+    "id": "ig-05",
+    "platform": "instagram",
+    "author": "@soulmate_ub",
+    "authorName": "전대진 작가",
+    "text": "당신이 버티고 있다는 게 의미가 있다.",
+    "postedAt": "2020-08-31",
+    "collectedAt": "2026-12-24",
+    "topic": "위로",
+    "url": "https://www.instagram.com/p/CElC3tklgjM/",
+    "likes": 558,
+    "likesRaw": "558",
+    "shares": null,
+    "sharesRaw": null,
+    "comments": 14,
+    "commentsRaw": "14",
+    "views": null,
+    "viewsRaw": null,
+    "bookmarks": null,
+    "bookmarksRaw": null,
+    "metricsSource": "Instagram 게시물 페이지 직접 확인 · 2026-12-24",
+    "note": ""
   }
 ];
 
-  const CATEGORIES = [
+  const PLATFORMS = [
     { key: "all", label: "전체" },
-    { key: "sns", label: "SNS·온라인" },
-    { key: "global", label: "영문·해외 번역" },
-    { key: "book", label: "책·출판 발췌" },
-    { key: "author", label: "작가·철학자 명언" },
-    { key: "life", label: "사람·일상 문장" }
+    { key: "instagram", label: "Instagram" },
+    { key: "threads", label: "Threads" },
+    { key: "x", label: "X" },
+    { key: "facebook", label: "Facebook" },
+    { key: "other", label: "기타" }
   ];
+  const PF_LABEL = { instagram: "Instagram", threads: "Threads", x: "X", facebook: "Facebook", other: "기타" };
 
-  const TAB_LABEL = { new: "새 문장", picked: "담은 문장" };
+  const STATUSES = [
+    { key: "all", label: "전체" },
+    { key: "none", label: "미검토" },
+    { key: "adopt", label: "채택" },
+    { key: "hold", label: "보류" },
+    { key: "exclude", label: "제외" }
+  ];
+  const STATUS_LABEL = { adopt: "채택", hold: "보류", exclude: "제외" };
 
   const KEY = {
-    skipped: "banjang_curation_v2_skipped",
-    selected: "banjang_curation_v2_selected",
-    theme: "banjang_curation_v2_theme",
-    en: "banjang_curation_v2_en_open",
-    set: "banjang_curation_v2_set",
-    setTs: "banjang_curation_v2_set_ts",
-    setPending: "banjang_curation_v2_set_pending",
-    pendingUnpick: "qc.pending_unpick.selected.v1"
+    decisions: "snsCur.v1.decisions",
+    refined: "snsCur.v1.refined",
+    custom: "snsCur.v1.custom",
+    removed: "snsCur.v1.removed",
+    theme: "snsCur.v1.theme"
   };
-  const KEY_NOTION = "qc.notion.v1";
-
-  /* 첫 버전(3안)이 쓰던 localStorage 키 — 지금 키로 옮겨 와야 예전에 건너뛴 문장이 다시 보이지 않는다 */
-  const LEGACY_KEYS = {
-    skipped: ["banjang_curation_skipped_v1", "geulbanjang.skipped.v1"],
-    selected: ["banjang_curation_selected_v1", "geulbanjang.selected.v1"],
-    theme: ["banjang_curation_theme_v1", "geulbanjang.theme.v1"],
-    pickle: "gb-quote-curator-v1"
-  };
-
-  const ALL = SETS.reduce(function (acc, s) { return acc.concat(s.items); }, []);
+  const SYNC_KEYS = ["decisions", "refined", "custom", "removed"];
+  const APP = "quoteCuration";
 
   const state = {
-    tab: "new",
-    set: 0,
-    cat: "all",
+    platform: "all",
     status: "all",
+    sort: "hot",
     q: "",
-    skipped: loadArray(KEY.skipped),
-    selected: loadArray(KEY.selected),
-    enOpen: new Set(loadArray(KEY.en)),
-    notionIds: loadArray(KEY_NOTION),
-    pendingUnpick: loadArray(KEY.pendingUnpick),
+    decisions: loadMap(KEY.decisions),
+    refined: loadMap(KEY.refined),
+    custom: loadMap(KEY.custom),
+    removed: loadMap(KEY.removed),
     detailId: null,
     booted: false
   };
 
-  function loadArray(key) {
+  function loadMap(key) {
     try {
       const raw = localStorage.getItem(key);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) { return []; }
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function saveMap(key, map) {
+    try { localStorage.setItem(key, JSON.stringify(map)); } catch (e) {}
   }
 
-  function saveArray(key, arr) {
-    try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+  /* ── 기기 간 동기화 (dsync.js · dashboard_state) ── */
+  const ds = (window.DSync ? window.DSync.open(APP) : null);
+  const dirty = { decisions: false, refined: false, custom: false, removed: false };
+
+  function stable(obj) {
+    if (obj === null || typeof obj !== "object") return JSON.stringify(obj);
+    if (Array.isArray(obj)) return "[" + obj.map(stable).join(",") + "]";
+    const keys = Object.keys(obj).sort();
+    return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + stable(obj[k]); }).join(",") + "}";
   }
 
-  function readNum(key, fallback) {
-    try {
-      const v = parseInt(localStorage.getItem(key), 10);
-      return isNaN(v) ? fallback : v;
-    } catch (e) { return fallback; }
-  }
-
-  /* 1차 3안 시절의 저장 키(gemini·muse·pickle)를 지금 키로 합친다.
-     건너뛴 문장은 예전 키에 남아 있어도 다시 보이면 안 되므로 전부 옮기고, 옮긴 예전 키는 지운다. */
-  function migrateLegacyKeys() {
-    function readRaw(key) {
-      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
-    }
-    const valid = {};
-    ALL.forEach(function (it) { valid[it.id] = 1; });
-    const addSkipped = function (list) {
-      (Array.isArray(list) ? list : []).forEach(function (id) {
-        if (typeof id !== "string" || !valid[id]) return;
-        if (state.skipped.indexOf(id) < 0) state.skipped.push(id);
-      });
-    };
-    const addSelected = function (list) {
-      (Array.isArray(list) ? list : []).forEach(function (id) {
-        if (typeof id !== "string" || !valid[id]) return;
-        if (state.selected.indexOf(id) < 0) state.selected.push(id);
-      });
-    };
-    const used = [];
-    LEGACY_KEYS.skipped.forEach(function (k) { const v = readRaw(k); if (v != null) { addSkipped(v); used.push(k); } });
-    LEGACY_KEYS.selected.forEach(function (k) { const v = readRaw(k); if (v != null) { addSelected(v); used.push(k); } });
-    const pk = readRaw(LEGACY_KEYS.pickle);
-    if (pk && typeof pk === "object") {
-      addSkipped(pk.skipped);
-      addSelected(pk.saved);
-      used.push(LEGACY_KEYS.pickle);
-    }
-    let curTheme = null;
-    try { curTheme = localStorage.getItem(KEY.theme); } catch (e) {}
-    if (!curTheme) {
-      for (let i = 0; i < LEGACY_KEYS.theme.length; i++) {
-        let tv = null;
-        try { tv = localStorage.getItem(LEGACY_KEYS.theme[i]); } catch (e) {}
-        if (tv === "dark" || tv === "light") { try { localStorage.setItem(KEY.theme, tv); } catch (e) {} break; }
-      }
-    }
-    // 건너뛴 문장이 담은 문장보다 우선한다
-    const before = JSON.stringify([state.skipped, state.selected]);
-    state.selected = state.selected.filter(function (id) { return state.skipped.indexOf(id) < 0; });
-    if (before !== JSON.stringify([state.skipped, state.selected])) {
-      saveArray(KEY.skipped, state.skipped);
-      saveArray(KEY.selected, state.selected);
-    }
-    used.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-  }
-  migrateLegacyKeys();
-
-  (function initSet() {
-    const saved = readNum(KEY.set, -1);
-    state.set = (saved >= 0 && saved < SETS.length) ? saved : 0;
-  })();
-
-  /* ── 기기 간 동기화 (Supabase · 글반장 프로젝트) ── */
-  const SB_URL = "https://ecwrolumnuajrkqmzeds.supabase.co";
-  const SB_KEY = "sb_publishable_GWhczqZ14Jir3UytthydNg_9BBUNhCD";
-  const SYNC_SPACE = "newrang";
-  const SYNC_SQL = [
-    "-- 글반장 문장 큐레이터 · 폰/PC 동기화 (Supabase SQL Editor에서 1회 실행)",
-    "create table if not exists public.qc_state (",
-    "  space text not null default 'newrang',",
-    "  kind text not null,          -- 'skipped' | 'selected' | 'notion'(공유함) | 'set'",
-    "  item_id text not null,",
-    "  updated_at timestamptz not null default now(),",
-    "  primary key (space, kind, item_id)",
-    ");",
-    "alter table public.qc_state enable row level security;",
-    "drop policy if exists \"qc_state read\" on public.qc_state;",
-    "create policy \"qc_state read\" on public.qc_state for select using (true);",
-    "drop policy if exists \"qc_state write\" on public.qc_state;",
-    "create policy \"qc_state write\" on public.qc_state for insert with check (true);",
-    "drop policy if exists \"qc_state update\" on public.qc_state;",
-    "create policy \"qc_state update\" on public.qc_state for update using (true) with check (true);",
-    "drop policy if exists \"qc_state delete\" on public.qc_state;",
-    "create policy \"qc_state delete\" on public.qc_state for delete using (true);",
-    "grant select, insert, update, delete on public.qc_state to anon;"
-  ].join("\n");
-
-  const sync = { on: false, busy: false, at: null, everOn: false, failedAt: 0, failCount: 0 };
-  /* 서버에 한 번이라도 올라간 항목 표시 — 다른 기기에서 지운 것과 이 기기에만 있는 새 기록을 구분한다 */
-  const PUSHED_KEY = {
-    skipped: "qc.pushed.skipped.v1",
-    selected: "qc.pushed.selected.v1",
-    notion: "qc.pushed.notion.v1"
-  };
-
-  function sbReq(path, opts) {
-    const o = Object.assign({ cache: "no-store" }, opts || {});
-    o.headers = Object.assign({
-      apikey: SB_KEY,
-      Authorization: "Bearer " + SB_KEY,
-      "Content-Type": "application/json"
-    }, (opts && opts.headers) || {});
-    return fetch(SB_URL + "/rest/v1/" + path, o);
-  }
-
-  function loadPushed(kind) { return loadArray(PUSHED_KEY[kind]); }
-  function markPushed(kind, id) {
-    const list = loadPushed(kind);
-    if (list.indexOf(id) < 0) { list.push(id); saveArray(PUSHED_KEY[kind], list); }
-  }
-  function unmarkPushed(kind, id) {
-    const list = loadPushed(kind).filter(function (x) { return x !== id; });
-    saveArray(PUSHED_KEY[kind], list);
-  }
-
-  function syncPush(kind, id) {
-    if (!sync.everOn) return Promise.resolve(false);
-    return sbReq("qc_state?on_conflict=space,kind,item_id", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify([{ space: SYNC_SPACE, kind: kind, item_id: id }])
-    }).then(function (r) {
-      if (r.ok) markPushed(kind, id);   // 서버가 받은 항목만 표시한다(전송 실패 시 다음 확인에서 다시 올림)
-      return r.ok;
-    }).catch(function () { return false; });
-  }
-
-  /* 이 기기 목록 ↔ 서버 목록 맞추기 (담은 문장·공유함)
-     · 서버에 있으면 남긴다 · 아직 못 올린 새 기록이면 올린다
-     · 서버에서 사라졌는데 예전에 올렸던 항목이면 다른 기기에서 뺀 것이므로 이 기기에서도 뺀다 */
-  function reconcile(localArr, remoteArr, pushedArr) {
-    const out = [];
-    localArr.forEach(function (id) {
-      if (remoteArr.indexOf(id) >= 0) out.push(id);
-      else if (pushedArr.indexOf(id) < 0) out.push(id);
+  /* 항목별 시각(t)이 더 최신인 쪽을 남긴다 */
+  function mergeMaps(local, remote) {
+    const out = {};
+    Object.keys(local || {}).forEach(function (k) { out[k] = local[k]; });
+    Object.keys(remote || {}).forEach(function (k) {
+      const r = remote[k];
+      const l = out[k];
+      if (!l) { out[k] = r; return; }
+      if ((Number(r && r.t) || 0) > (Number(l && l.t) || 0)) out[k] = r;
     });
-    remoteArr.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
     return out;
   }
-
-  /* 건너뛴 문장은 한 번 기록되면 지워지지 않는다(되돌리기 없음). 이 기기 목록과 서버 목록을 합집합으로만 유지한다 */
-  function unionIds(localArr, remoteArr) {
-    const out = localArr.slice();
-    remoteArr.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
-    return out;
-  }
-
-  /* 이 기기에서 뺀 담은 문장 — 서버 삭제가 아직 확인되지 않았어도 화면에 되살리지 않도록 따로 기록한다 */
-  function addPendingUnpick(ids) {
-    let touched = false;
-    ids.forEach(function (id) {
-      if (state.pendingUnpick.indexOf(id) < 0) { state.pendingUnpick.push(id); touched = true; }
-    });
-    if (touched) saveArray(KEY.pendingUnpick, state.pendingUnpick);
-  }
-  function removePendingUnpick(ids) {
-    const drop = {};
-    ids.forEach(function (id) { drop[id] = 1; });
-    const next = state.pendingUnpick.filter(function (id) { return !drop[id]; });
-    if (next.length !== state.pendingUnpick.length) {
-      state.pendingUnpick = next;
-      saveArray(KEY.pendingUnpick, state.pendingUnpick);
+  function needsPush(merged, remote) {
+    for (const k in merged) {
+      if (!remote || !remote[k] || (Number(merged[k].t) || 0) > (Number(remote[k].t) || 0)) return true;
     }
+    return false;
   }
 
-  function syncDelete(kind, id) {
-    if (!sync.on) return Promise.resolve(false);
-    return sbReq("qc_state?space=eq." + SYNC_SPACE + "&kind=eq." + kind + "&item_id=eq." + encodeURIComponent(id), {
-      method: "DELETE",
-      headers: { Prefer: "return=minimal" }
-    }).then(function (r) { return !!r.ok; }).catch(function () { return false; });
+  function pushKey(key) {
+    if (!ds || ds.status() !== "on") { dirty[key] = true; return; }
+    dirty[key] = false;
+    ds.put(key, state[key]);
+  }
+  function flushDirty() {
+    if (!ds || ds.status() !== "on") return;
+    SYNC_KEYS.forEach(function (k) { if (dirty[k]) pushKey(k); });
   }
 
-  function syncDeleteAll(kind) {
-    if (!sync.on) return Promise.resolve(false);
-    return sbReq("qc_state?space=eq." + SYNC_SPACE + "&kind=eq." + kind, {
-      method: "DELETE",
-      headers: { Prefer: "return=minimal" }
-    }).then(function (r) { return !!r.ok; }).catch(function () { return false; });
+  function absorb(key, value) {
+    if (!value || typeof value !== "object") return;
+    const remote = value;
+    const merged = mergeMaps(state[key], remote);
+    const changed = stable(merged) !== stable(state[key]);
+    if (changed) { state[key] = merged; saveMap(KEY[key], merged); render(); if (state.detailId) renderDetail(state.detailId); }
+    if (needsPush(merged, remote)) pushKey(key);
   }
 
-  function setPendingOn() {
-    try { localStorage.setItem(KEY.setPending, "1"); } catch (e) {}
+  if (ds) {
+    ds.on(function (key, value) { if (SYNC_KEYS.indexOf(key) >= 0) absorb(key, value); });
+    ds.start();
+    setInterval(function () { paintSync(); flushDirty(); }, 4000);
+    setInterval(function () { paintSync(); }, 1000);
   }
-  function setPendingOff() {
-    try { localStorage.removeItem(KEY.setPending); } catch (e) {}
-  }
-  function isSetPending() {
-    try { return localStorage.getItem(KEY.setPending) === "1"; } catch (e) { return false; }
-  }
-
-  /* 마지막으로 본 세트를 서버에 올린다.
-     · 서버가 찍은 updated_at을 그대로 받아 로컬 기준 시각으로 삼는다(기기 시계 차이를 없앤다)
-     · 예전 세트 행을 지우지 않고 새 행만 upsert한다 — 두 기기가 동시에 바꿔도 행이 사라지지 않는다 */
-  function pushSet() {
-    if (!sync.everOn && !sync.on) return Promise.resolve(false);
-    const setNo = state.set;
-    return sbReq("qc_state?on_conflict=space,kind,item_id", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-      body: JSON.stringify([{ space: SYNC_SPACE, kind: "set", item_id: String(setNo) }])
-    }).then(function (r) {
-      if (!r.ok) return false;
-      return r.json().then(function (rows) {
-        const ts = rows && rows[0] && Date.parse(rows[0].updated_at || "");
-        if (state.set === setNo) {
-          if (ts) { try { localStorage.setItem(KEY.setTs, String(ts)); } catch (e) {} }
-          setPendingOff();
-        }
-        return true;
-      }).catch(function () { if (state.set === setNo) setPendingOff(); return true; });
-    }).catch(function () { return false; });
-  }
-
-  let pullInFlight = null;
-  let pullWanted = false;
-
-  function syncPull() {
-    /* 응답이 늦게 도착한 예전 요청이 최신 상태를 덮어쓰지 않도록 한 번에 하나만 돌린다 */
-    if (pullInFlight) { pullWanted = true; return pullInFlight; }
-    sync.busy = true;
-    paintSync();
-    pullInFlight = sbReq("qc_state?space=eq." + SYNC_SPACE + "&select=kind,item_id,updated_at")
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)); })
-      .then(function (rows) {
-        const remote = { skipped: [], selected: [], notion: [] };
-        let remoteSet = null;
-        (Array.isArray(rows) ? rows : []).forEach(function (r) {
-          if (!r) return;
-          if (remote[r.kind] && remote[r.kind].indexOf(r.item_id) < 0) remote[r.kind].push(r.item_id);
-          if (r.kind === "set") {
-            const t = Date.parse(r.updated_at || "") || 0;
-            if (!remoteSet || t > remoteSet.t) remoteSet = { set: parseInt(r.item_id, 10), t: t };
-          }
-        });
-
-        const before = JSON.stringify([state.skipped, state.selected, state.notionIds, state.set]);
-
-        /* 건너뛴 문장: 합집합만 쓴다. 서버 응답이 늦거나 일부만 와도 이 기기의 기록을 절대 버리지 않는다 */
-        state.skipped = unionIds(state.skipped, remote.skipped);
-
-        /* 담은 문장: 이 기기에서 뺀 것은 서버에 반영되기 전이라도 화면에 되살리지 않는다 */
-        const pendingMap = {};
-        state.pendingUnpick.forEach(function (id) { pendingMap[id] = 1; });
-        const remoteSelected = remote.selected.filter(function (id) { return !pendingMap[id]; });
-        state.pendingUnpick.slice().forEach(function (id) {
-          if (remote.selected.indexOf(id) >= 0) {
-            syncDelete("selected", id).then(function (ok) { if (ok) removePendingUnpick([id]); });
-          } else if (sync.on) {
-            removePendingUnpick([id]);   // 서버에 이미 없으면 삭제가 끝난 것으로 본다
-          }
-        });
-
-        state.selected = reconcile(state.selected, remoteSelected, loadPushed("selected"));
-        state.notionIds = reconcile(state.notionIds, remote.notion, loadPushed("notion"));
-
-        /* 건너뛴 문장은 담은 문장에 남지 않는다 */
-        const skipMap = {};
-        state.skipped.forEach(function (id) { skipMap[id] = 1; });
-        const overlap = state.selected.filter(function (id) { return skipMap[id]; });
-        if (overlap.length) {
-          state.selected = state.selected.filter(function (id) { return !skipMap[id]; });
-          overlap.forEach(function (id) { addPendingUnpick([id]); syncDelete("selected", id); });
-        }
-
-        /* 서버에서 받은 항목은 이미 올라가 있는 기록이다 — 나중에 다른 기기에서 빼면 이 기기에서도 빼도록 표시해 둔다 */
-        remote.skipped.forEach(function (id) { markPushed("skipped", id); });
-        remoteSelected.forEach(function (id) { markPushed("selected", id); });
-        remote.notion.forEach(function (id) { markPushed("notion", id); });
-
-        /* 마지막으로 본 세트: 서버가 찍은 시각과 이 기기 시각을 비교한다.
-           · 다른 기기에서 더 최근에 바꿨으면 그쪽을 따른다
-           · 이 기기에서 바꾼 게 아직 못 올라갔거나 서버가 더 오래됐으면 이쪽을 올린다 */
-        const localTs = readNum(KEY.setTs, 0);
-        const validRemoteSet = remoteSet && !isNaN(remoteSet.set) && remoteSet.set >= 0 && remoteSet.set < SETS.length;
-        let pushLocalSet = false;
-        if (validRemoteSet && remoteSet.t > localTs && !(isSetPending() && remoteSet.t <= localTs + 5000)) {
-          state.set = remoteSet.set;
-          try {
-            localStorage.setItem(KEY.set, String(state.set));
-            localStorage.setItem(KEY.setTs, String(remoteSet.t));
-            setPendingOff();
-          } catch (e) {}
-        } else if (isSetPending() || !validRemoteSet || localTs > remoteSet.t) {
-          pushLocalSet = true;
-        }
-
-        const changed = before !== JSON.stringify([state.skipped, state.selected, state.notionIds, state.set]);
-        saveArray(KEY.skipped, state.skipped);
-        saveArray(KEY.selected, state.selected);
-        saveArray(KEY_NOTION, state.notionIds);
-
-        sync.on = true; sync.everOn = true; sync.at = Date.now();
-        sync.failedAt = 0; sync.failCount = 0;
-
-        /* 이 기기에만 있는 기록은 서버로 올린다 (건너뛴 문장은 서버 목록에 없으면 매번 다시 올려 확인한다) */
-        const rSkip = {}; remote.skipped.forEach(function (id) { rSkip[id] = 1; });
-        const rSel = {}; remoteSelected.forEach(function (id) { rSel[id] = 1; });
-        const rNot = {}; remote.notion.forEach(function (id) { rNot[id] = 1; });
-        state.skipped.forEach(function (id) { if (!rSkip[id]) syncPush("skipped", id); });
-        state.selected.forEach(function (id) { if (!rSel[id]) syncPush("selected", id); });
-        state.notionIds.forEach(function (id) { if (!rNot[id]) syncPush("notion", id); });
-        if (pushLocalSet) pushSet();
-        if (changed) render();
-        return true;
-      })
-      .catch(function () {
-        sync.on = false; sync.failedAt = Date.now(); sync.failCount = (sync.failCount || 0) + 1;
-        return false;
-      })
-      .then(function (ok) {
-        sync.busy = false;
-        pullInFlight = null;
-        paintSync();
-        if (pullWanted) { pullWanted = false; if (ok) syncPull(); }
-        return ok;
-      });
-    return pullInFlight;
-  }
-
 
   function paintSync() {
-    const dot = document.querySelector(".dot");
+    const dot = document.getElementById("syncDot");
     const lab = document.getElementById("syncLabel");
-    const stateEl = document.getElementById("syncState");
-    if (lab) lab.textContent = sync.busy ? "확인 중" : (sync.on ? "동기화 켜짐" : "로컬 저장");
-    if (dot) dot.dataset.s = sync.busy ? "wait" : (sync.on ? "on" : "off");
-    if (stateEl) {
-      stateEl.textContent = sync.busy
-        ? "연결을 확인하는 중입니다."
-        : (sync.on
-          ? "폰과 PC의 담기·건너뛰기·세트 위치가 함께 저장됩니다."
-          : (sync.failedAt
-            ? "서버에 연결되지 않아 이 브라우저에만 저장 중입니다. 연결되면 자동으로 올라갑니다."
-            : "지금은 이 브라우저에만 저장됩니다. 아래 SQL을 Supabase에 한 번 실행하면 폰과 PC가 같이 씁니다."));
+    const st = ds ? ds.status() : "off";
+    dot.dataset.s = st === "wait" ? "wait" : (st === "on" ? "on" : "off");
+    if (lab) lab.textContent = st === "wait" ? "확인 중" : (st === "on" ? "동기화 켜짐" : "로컬 저장");
+  }
+
+  /* ── 데이터 ── */
+  function allItems() {
+    const out = SEED.slice();
+    Object.keys(state.custom).forEach(function (id) {
+      const it = state.custom[id];
+      const rm = state.removed[id];
+      if (rm && (Number(rm.t) || 0) >= (Number(it.t) || 0)) return;
+      out.push(it);
+    });
+    return out;
+  }
+  function byId(id) {
+    const seed = SEED.filter(function (x) { return x.id === id; })[0];
+    if (seed) return seed;
+    return state.custom[id] || null;
+  }
+  function decOf(id) {
+    const d = state.decisions[id];
+    return d && d.v && d.v !== "none" ? d.v : "none";
+  }
+  function refinedOf(id) {
+    const r = state.refined[id];
+    return r && r.text ? r.text : "";
+  }
+
+  function num(v) { return v === null || v === undefined || isNaN(v) ? -1 : Number(v); }
+  function score(it) { return (Number(it.likes) || 0) + 2 * (Number(it.shares) || 0) + 3 * (Number(it.comments) || 0); }
+
+  function platOf(it) { return PF_LABEL[it.platform] ? it.platform : "other"; }
+
+  function filtered() {
+    const q = state.q.trim().toLowerCase();
+    return allItems().filter(function (it) {
+      if (state.platform !== "all" && platOf(it) !== state.platform) return false;
+      if (state.status !== "all" && decOf(it.id) !== state.status) return false;
+      if (!q) return true;
+      return [it.text, it.author, it.authorName, it.topic].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function sorted(list) {
+    const arr = list.slice();
+    if (state.sort === "share") {
+      arr.sort(function (a, b) { return num(b.shares) - num(a.shares) || num(b.likes) - num(a.likes); });
+    } else if (state.sort === "like") {
+      arr.sort(function (a, b) { return num(b.likes) - num(a.likes) || num(b.shares) - num(a.shares); });
+    } else if (state.sort === "recent") {
+      arr.sort(function (a, b) {
+        return String(b.postedAt || "").localeCompare(String(a.postedAt || "")) ||
+          String(b.collectedAt || "").localeCompare(String(a.collectedAt || ""));
+      });
+    } else {
+      arr.sort(function (a, b) { return score(b) - score(a) || num(b.likes) - num(a.likes); });
     }
+    return arr;
   }
 
   /* ── helpers ── */
@@ -2866,38 +1171,118 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  function byId(id) {
-    for (let i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i];
-    return null;
-  }
-
-  const unseenOf = (s) => {
-    const sel = new Set(state.selected);
-    const skip = new Set(state.skipped);
-    return s.items.filter((i) => !sel.has(i.id) && !skip.has(i.id));
-  };
-  const currentSet = () => SETS[state.set] || SETS[0];
-
-  function pool() {
-    if (state.tab === "picked") {
-      const skip = new Set(state.skipped);
-      return state.selected.map(byId).filter(function (it) { return it && !skip.has(it.id); });
+  function metricHtml(label, raw) {
+    if (raw === null || raw === undefined || raw === "") {
+      return '<span class="metric"><span class="k">' + label + '</span><span class="v miss">미공개</span></span>';
     }
-    return unseenOf(currentSet());
+    return '<span class="metric"><span class="k">' + label + '</span><span class="v">' + esc(raw) + '</span></span>';
   }
 
-  function viewItems() {
-    const q = state.q.trim().toLowerCase();
-    return pool().filter(function (s) {
-      if (state.cat !== "all" && s.category !== state.cat) return false;
-      if (state.status !== "all" && s.status !== state.status) return false;
-      if (!q) return true;
-      return [s.text, s.credit, s.en, s.note, s.variant, (s.keywords || []).join(" ")]
-        .join(" ").toLowerCase().indexOf(q) >= 0;
+  function metricsState(it) {
+    if (it.likes !== null && it.likes !== undefined) return { cls: "ok", label: "지표 확인" };
+    return { cls: "warn", label: "미공개" };
+  }
+
+  /* ── 렌더 ── */
+  function renderPlatformTabs() {
+    const all = allItems();
+    const box = document.getElementById("platformTabs");
+    box.innerHTML = PLATFORMS.map(function (p) {
+      const n = p.key === "all" ? all.length : all.filter(function (it) { return platOf(it) === p.key; }).length;
+      return '<button type="button" role="tab" data-platform="' + p.key + '" aria-selected="' + (state.platform === p.key) + '">' +
+        esc(p.label) + '<span class="n">' + n + '</span></button>';
+    }).join("");
+  }
+
+  function renderStateChips() {
+    const pool = allItems().filter(function (it) {
+      return state.platform === "all" || platOf(it) === state.platform;
     });
+    const box = document.getElementById("stateChips");
+    box.innerHTML = STATUSES.map(function (s) {
+      const n = s.key === "all" ? pool.length : pool.filter(function (it) { return decOf(it.id) === s.key; }).length;
+      return '<button type="button" class="chip" data-status="' + s.key + '" aria-pressed="' + (state.status === s.key) + '">' +
+        esc(s.label) + '<span class="c">' + n + '</span></button>';
+    }).join("");
   }
 
-  function hasFilter() { return state.cat !== "all" || state.status !== "all" || state.q !== ""; }
+  function renderSummary(shown) {
+    const all = allItems();
+    let adopt = 0, hold = 0, exclude = 0, none = 0, confirmed = 0;
+    all.forEach(function (it) {
+      const d = decOf(it.id);
+      if (d === "adopt") adopt++; else if (d === "hold") hold++; else if (d === "exclude") exclude++; else none++;
+      if (metricsState(it).cls === "ok") confirmed++;
+    });
+    const box = document.getElementById("summary");
+    box.innerHTML =
+      '<span>표시 <b>' + shown.length + '</b> / ' + all.length + '건</span>' +
+      '<span>지표 확인 <b>' + confirmed + '</b> · 미공개 <b>' + (all.length - confirmed) + '</b></span>' +
+      '<span>채택 <b>' + adopt + '</b></span><span>보류 <b>' + hold + '</b></span>' +
+      '<span>제외 <b>' + exclude + '</b></span><span>미검토 <b>' + none + '</b></span>' +
+      '<span class="sum-note">X 지표는 xoutlier 집계(2026-10-17~18 스캔 · X 원문 재확인 아님), Threads·Instagram 지표는 게시물 페이지 직접 확인(2026-12-24). 확인되지 않은 칸은 ‘미공개’로 둡니다.</span>';
+  }
+
+  function cardHtml(it) {
+    const d = decOf(it.id);
+    const ms = metricsState(it);
+    const ref = refinedOf(it.id);
+    return '<article class="card' + (d === "adopt" ? " is-adopt" : "") + (d === "exclude" ? " is-exclude" : "") + '" data-id="' + esc(it.id) + '">' +
+      '<div class="c-top">' +
+        '<span class="pf">' + esc(PF_LABEL[platOf(it)]) + '</span>' +
+        (it.topic ? '<span class="c-topic">' + esc(it.topic) + '</span>' : "") +
+        (it.postedAt ? '<span class="c-date">' + esc(it.postedAt) + '</span>' : "") +
+        '<span class="mark ' + ms.cls + '">' + ms.label + '</span>' +
+      '</div>' +
+      '<p class="c-text">' + esc(it.text) + '</p>' +
+      '<div class="c-metrics">' +
+        metricHtml("좋아요", it.likesRaw) + metricHtml("공유·리포스트", it.sharesRaw) +
+        metricHtml("댓글", it.commentsRaw) + metricHtml("조회", it.viewsRaw) +
+      '</div>' +
+      '<div class="c-foot">' +
+        '<span class="c-author" title="' + esc([it.author, it.authorName, "수집 " + (it.collectedAt || "")].filter(Boolean).join(" · ")) + '">' +
+          esc(it.author || "계정 미상") + (it.authorName ? " · " + esc(it.authorName) : "") + '</span>' +
+        '<a class="c-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' +
+      '</div>' +
+      (ref ? '<div class="c-refined"><span class="lab">글반장 문구로 다듬음</span>' + esc(ref) + '</div>' : "") +
+      '<div class="c-acts">' +
+        '<button type="button" class="act adopt' + (d === "adopt" ? " is-on" : "") + '" data-act="adopt" data-id="' + esc(it.id) + '" aria-pressed="' + (d === "adopt") + '">채택</button>' +
+        '<button type="button" class="act hold' + (d === "hold" ? " is-on" : "") + '" data-act="hold" data-id="' + esc(it.id) + '" aria-pressed="' + (d === "hold") + '">보류</button>' +
+        '<button type="button" class="act exclude' + (d === "exclude" ? " is-on" : "") + '" data-act="exclude" data-id="' + esc(it.id) + '" aria-pressed="' + (d === "exclude") + '">제외</button>' +
+        '<button type="button" class="act refine' + (ref ? " has-text" : "") + '" data-act="refine" data-id="' + esc(it.id) + '">문구 다듬기</button>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function emptyHtml() {
+    if (state.platform === "facebook" || state.platform === "other") {
+      const label = state.platform === "facebook" ? "Facebook" : "기타";
+      return '<div class="empty"><p>아직 ' + label + '에서 수집한 글이 없습니다.</p>' +
+        '<p class="sub">' + (state.platform === "facebook"
+          ? "Facebook은 로그인 없이 게시물 반응 수를 확인할 수 없어 1차 시드에서 뺐습니다. 확인한 글은 ‘직접 추가’로 넣어 주세요."
+          : "유튜브·블로그·카페 등 확인한 글은 ‘직접 추가’로 넣어 주세요.") + '</p>' +
+        '<button type="button" class="btn-main" data-act="openAdd">+ 직접 추가</button></div>';
+    }
+    if (state.status !== "all" || state.q !== "") {
+      return '<div class="empty"><p>조건에 맞는 글이 없습니다.</p>' +
+        '<button type="button" class="btn-main" data-act="resetFilter">필터 초기화</button></div>';
+    }
+    return '<div class="empty"><p>아직 표시할 글이 없습니다.</p>' +
+      '<button type="button" class="btn-main" data-act="openAdd">+ 직접 추가</button></div>';
+  }
+
+  function hasFilter() { return state.status !== "all" || state.q !== ""; }
+
+  function render() {
+    renderPlatformTabs();
+    renderStateChips();
+    const list = sorted(filtered());
+    renderSummary(list);
+    document.getElementById("resetBtn").hidden = !hasFilter();
+    document.getElementById("sortSel").value = state.sort;
+    const grid = document.getElementById("grid");
+    grid.innerHTML = list.length ? list.map(cardHtml).join("") : emptyHtml();
+  }
 
   /* ── 테마 ── */
   function applyTheme(theme) {
@@ -2906,414 +1291,143 @@
     try { localStorage.setItem(KEY.theme, theme); } catch (e) {}
   }
 
-  /* ── 카드 ── */
-  function markHtml(item) {
-    return item.status === "unclear"
-      ? '<span class="mark warn">출처 불분명</span>'
-      : '<span class="mark ok">출처 확인</span>';
-  }
-
-  function creditText(item) {
-    if (item.status !== "unclear") return item.credit;
-    return item.credit === "출처 불분명 (확인 필요)" ? "원출처·작성자 확인 안 됨" : item.credit;
-  }
-
-  function actionsHtml(item, tab) {
-    const picked = state.selected.indexOf(item.id) >= 0;
-    const shared = state.notionIds.indexOf(item.id) >= 0;
-    const mid = tab === "picked"
-      ? '<button type="button" class="act pick is-on" data-act="unpick" data-id="' + item.id + '">빼기</button>'
-      : '<button type="button" class="act pick" data-act="pick" data-id="' + item.id + '">담기</button>';
-    const first = '<button type="button" class="act" data-act="skip" data-id="' + item.id + '">건너뛰기</button>';
-    return '<div class="c-acts">' + first + mid +
-      '<button type="button" class="act share' + (shared ? " is-on" : "") + '" data-act="share" data-id="' + item.id + '">' +
-      (shared ? "공유함" : "공유하기") + '</button>' +
-      '</div>';
-  }
-
-  function cardHtml(item) {
-    const tab = state.tab;
-    const picked = state.selected.indexOf(item.id) >= 0;
-    const enOn = state.enOpen.has(item.id);
-
-    const enToggle = item.en
-      ? '<button type="button" class="en-toggle" data-act="en" data-id="' + item.id +
-        '" aria-expanded="' + enOn + '"><span>영문 원문</span>' +
-        '<span class="caret" aria-hidden="true">▼</span></button>' +
-        (enOn ? '<div class="en-body" lang="en">' + esc(item.en) + '</div>' : "")
-      : "";
-
-    return '<article class="card' + (picked ? " is-picked" : "") + '" data-id="' + item.id + '">' +
-      '<div class="c-top"><span class="c-cat">' + esc(item.categoryLabel) + '</span>' + markHtml(item) + '</div>' +
-      '<p class="c-quote">' + esc(item.text) + '</p>' +
-      '<div class="c-src"><span class="t" title="' + esc(infoTitle(item)) + '">' + esc(creditText(item)) + '</span>' +
-        '<button type="button" class="c-detail" data-act="detail" data-id="' + item.id + '">상세</button></div>' +
-      enToggle +
-      actionsHtml(item, tab) +
-      '</article>';
-  }
-
-  function infoTitle(item) {
-    return [item.credit, item.note, item.variant].filter(Boolean).join(" · ");
-  }
-
-  /* ── 렌더 ── */
-  function renderChips() {
-    const list = pool();
-    const box = document.getElementById("chips");
-    box.innerHTML = CATEGORIES.map(function (c) {
-      const n = c.key === "all" ? list.length : list.filter(function (s) { return s.category === c.key; }).length;
-      return '<button type="button" class="chip" data-cat="' + c.key + '" aria-pressed="' + (state.cat === c.key) + '">' +
-        esc(c.label) + '<span class="c">' + n + '</span></button>';
-    }).join("");
-  }
-
-  function emptyHtml() {
-    if (state.tab === "picked") {
-      return '<div class="empty"><p>아직 담은 문장이 없습니다.</p>' +
-        '<p class="sub">새 문장에서 ‘담기’를 누르면 이곳에 모입니다.</p>' +
-        '<button type="button" class="btn-main" data-act="goNew">새 문장 보기</button></div>';
-    }
-    if (hasFilter()) {
-      return '<div class="empty"><p>조건에 맞는 문장이 없습니다.</p>' +
-        '<button type="button" class="btn-main" data-act="resetFilter">필터 초기화</button></div>';
-    }
-    const unseen = unseenOf(currentSet()).length;
-    const total = totalUnseen();
-    if (total === 0) {
-      return '<div class="empty"><p>모든 세트의 문장을 확인했습니다.</p>' +
-        '<p class="sub">지금은 새 문장이 없습니다. 새 문장 세트가 추가되면 여기에 표시됩니다.</p>' +
-        '<button type="button" class="btn-main" data-act="goPicked">담은 문장 보기</button></div>';
-    }
-    const rest = total - unseen;
-    return '<div class="empty"><p>이 세트의 문장을 모두 확인했습니다.</p>' +
-      '<p class="sub">다른 세트에 ' + rest + '건 남아 있습니다.</p>' +
-      '<button type="button" class="btn-main" data-act="nextSet">다음 세트 보기 (‘새 글 업데이트’와 같음)</button></div>';
-  }
-
-  function totalUnseen() {
-    return SETS.reduce(function (n, s) { return n + unseenOf(s).length; }, 0);
-  }
-
-  function render() {
-    const set = currentSet();
-    const unseen = unseenOf(set).length;
-    const totalLeft = totalUnseen();
-
-    document.getElementById("setLabel").textContent =
-      "세트 " + (state.set + 1) + " / " + SETS.length + " · " +
-      (totalLeft > 0 ? "남은 새 문장 " + totalLeft + "건" : "모두 확인함");
-    document.getElementById("numNew").textContent = unseen;
-    document.getElementById("numPicked").textContent = state.selected.length;
-    document.getElementById("pickedCountBar").textContent = state.selected.length;
-
-    const setBar = document.getElementById("setBar");
-    document.getElementById("sbSet").textContent = "세트 " + (state.set + 1) + " / " + SETS.length;
-    if (totalLeft === 0) {
-      document.getElementById("sbLeft").textContent = "모든 세트 확인 완료 · 총 " + ALL.length + "건";
-      setBar.classList.add("is-done");
-    } else {
-      document.getElementById("sbLeft").textContent = "이 세트 " + unseen + "건 · 남은 새 문장 " + totalLeft + "건";
-      setBar.classList.remove("is-done");
-    }
-    setBar.hidden = state.tab !== "new";
-
-    const updBtn = document.getElementById("updateBtn");
-    updBtn.classList.toggle("is-empty", totalLeft === 0);
-    updBtn.title = totalLeft === 0 ? "모든 세트를 확인했습니다" : "다음 세트로 이동";
-
-    document.querySelectorAll("[data-tab]").forEach(function (b) {
-      b.setAttribute("aria-selected", String(b.dataset.tab === state.tab));
-    });
-    document.getElementById("pickedBar").hidden = state.tab !== "picked";
-    document.getElementById("resetBtn").hidden = !hasFilter();
-    renderChips();
-
-    const show = viewItems();
-    const grid = document.getElementById("grid");
-    if (!state.booted) {
-      /* 첫 동기화 전에는 카드를 그리지 않는다 — 저장소가 빈 기기에서 이미 건너뛴 문장이 잠깐이라도 보이지 않게 */
-      grid.innerHTML = '<div class="empty"><p>문장을 불러오는 중입니다.</p></div>';
-      return;
-    }
-    grid.innerHTML = show.length ? show.map(cardHtml).join("") : emptyHtml();
-  }
-
-  /* ── 공유하기 ── */
-  /* 보관용 페이지(노션) — PC에서 복사한 뒤 바로 열 수 있게 둔다 */
-  var NOTION_URL = "https://app.notion.com/p/19a8f27cacbe80708620c1cea79ddfd2";
-
-  /* 공유 여부 표시는 기존 qc_state 'notion' 기록을 그대로 쓴다 — 저장 키·종류 이름은 바꾸지 않는다 */
-  function shareDone(id) { return state.notionIds.indexOf(id) >= 0; }
-
-  /* 공유 시트·클립보드에 넘길 문구 — 문장 + 출처 */
-  function shareText(item) {
-    var credit = item.status === "unclear" ? (item.credit || "출처 확인 필요") : item.credit;
-    return item.text + "\n— " + credit;
-  }
-
-  /* 공유 시트를 쓸 수 있는 환경인지 — PC 브라우저는 복사 폴백으로 둔다 */
-  function canShareSheet() {
-    if (!navigator.share) return false;
-    if (window.isSecureContext === false) return false;
-    var coarse = window.matchMedia ? window.matchMedia("(pointer: coarse)").matches : false;
-    return coarse || window.innerWidth <= 820;
-  }
-
-  function markShared(id) {
-    if (shareDone(id)) return;
-    state.notionIds.push(id);
-    saveArray(KEY_NOTION, state.notionIds);
-    syncPush("notion", id);
-  }
-
-  function afterShare(id) {
-    markShared(id);
+  /* ── 상태 저장 ── */
+  function setDecision(id, v, opts) {
+    const o = opts || {};
+    const prev = state.decisions[id] ? { v: state.decisions[id].v, t: state.decisions[id].t } : null;
+    const t = Math.max(Date.now(), prev ? prev.t + 1 : 0);
+    if (v === "none") state.decisions[id] = { v: "none", t: t };
+    else state.decisions[id] = { v: v, t: t };
+    saveMap(KEY.decisions, state.decisions);
+    pushKey("decisions");
     render();
-    if (document.getElementById("detailDrawer").classList.contains("is-on")) renderDetail(id);
-  }
-
-  /* 공유 시트가 없는 PC 브라우저: 문장·출처를 클립보드에 복사하고 노션 바로가기를 함께 띄운다 */
-  function copyFallback(item, id) {
-    copy(shareText(item), "문장과 출처를 복사했어요", {
-      label: "노션 열기",
-      run: function () { window.open(NOTION_URL, "_blank", "noopener"); }
+    if (state.detailId === id) renderDetail(id);
+    if (o.silent) return;
+    const label = v === "none" ? "미검토로 되돌렸습니다" : STATUS_LABEL[v] + "했습니다";
+    toast(label, {
+      label: "되돌리기",
+      run: function () { restoreDecision(id, prev); }
     });
-    afterShare(id);
+  }
+  function restoreDecision(id, prev) {
+    const t = Date.now();
+    if (prev) state.decisions[id] = { v: prev.v, t: t };
+    else state.decisions[id] = { v: "none", t: t };
+    saveMap(KEY.decisions, state.decisions);
+    pushKey("decisions");
+    render();
+    if (state.detailId === id) renderDetail(id);
+    toast("되돌렸습니다", null);
   }
 
-  function shareQuote(id) {
-    var item = byId(id);
-    if (!item) return;
-
-    if (!canShareSheet()) {
-      copyFallback(item, id);
-      return;
+  function saveRefined(id, text, opts) {
+    const o = opts || {};
+    const prev = state.refined[id] ? { text: state.refined[id].text, t: state.refined[id].t } : null;
+    const t = Math.max(Date.now(), prev ? prev.t + 1 : 0);
+    state.refined[id] = { text: text, t: t };
+    saveMap(KEY.refined, state.refined);
+    pushKey("refined");
+    render();
+    if (state.detailId === id) {
+      renderDetail(id);
+      const rs = document.getElementById("refineState");
+      if (rs) rs.textContent = text ? "저장했습니다" : "비웠습니다";
     }
+    if (o.silent) return;
+    toast(text ? "다듬은 문구를 저장했습니다" : "다듬은 문구를 비웠습니다", o.noUndo ? null : {
+      label: "되돌리기",
+      run: function () { restoreRefined(id, prev); }
+    });
+  }
+  function restoreRefined(id, prev) {
+    const t = Date.now();
+    state.refined[id] = { text: prev ? prev.text : "", t: t };
+    saveMap(KEY.refined, state.refined);
+    pushKey("refined");
+    render();
+    if (state.detailId === id) renderDetail(id);
+    toast("되돌렸습니다", null);
+  }
 
-    /* 모바일·공유 지원 환경: 기본 공유 시트를 띄우고, 실제로 보냈을 때만 공유함으로 표시한다.
-       사용자가 취소(AbortError)하면 아무 것도 하지 않는다. */
-    try {
-      var p = navigator.share({ title: "글반장 문장", text: shareText(item) });
-      if (p && p.then) {
-        p.then(function () { afterShare(id); }).catch(function (err) {
-          if (err && err.name === "AbortError") return;
-          copyFallback(item, id);
-        });
-      } else {
-        afterShare(id);
+  function addCustom(item) {
+    state.custom[item.id] = item;
+    saveMap(KEY.custom, state.custom);
+    pushKey("custom");
+    render();
+  }
+  function removeCustom(id) {
+    const prev = state.custom[id];
+    const t = Date.now();
+    state.removed[id] = { t: t };
+    saveMap(KEY.removed, state.removed);
+    pushKey("removed");
+    render();
+    hideDrawer();
+    toast("추가한 글을 삭제했습니다", {
+      label: "되돌리기",
+      run: function () {
+        const t2 = Date.now();
+        state.removed[id] = { t: t2, undo: true };
+        state.custom[id] = Object.assign({}, prev, { t: t2 });
+        saveMap(KEY.removed, state.removed);
+        saveMap(KEY.custom, state.custom);
+        pushKey("removed"); pushKey("custom");
+        render();
+        toast("되돌렸습니다", null);
       }
-    } catch (err) {
-      if (!err || err.name !== "AbortError") copyFallback(item, id);
-    }
-  }
-
-  /* ── 동작 ── */
-  function pick(id) {
-    if (state.selected.indexOf(id) >= 0) return;
-    /* 건너뛴 문장은 되돌리지 않는다 */
-    if (state.skipped.indexOf(id) >= 0) return;
-    state.selected.push(id);
-    saveArray(KEY.selected, state.selected);
-    removePendingUnpick([id]);
-    syncPush("selected", id);
-    render();
-    if (state.detailId === id) renderDetail(id);
-    toast("담았습니다 · 담은 문장에서 볼 수 있습니다", {
-      label: "보기",
-      run: function () { switchTab("picked"); }
     });
-  }
-
-  function unpick(id) {
-    state.selected = state.selected.filter(function (x) { return x !== id; });
-    saveArray(KEY.selected, state.selected);
-    addPendingUnpick([id]);
-    syncDelete("selected", id).then(function (ok) { if (ok) removePendingUnpick([id]); });
-    render();
-    if (state.detailId === id) renderDetail(id);
-    toast("담은 문장에서 뺐습니다 · 새 문장으로 돌아갑니다", null);
-  }
-
-  function skip(id) {
-    if (state.skipped.indexOf(id) >= 0) return;
-    state.skipped.push(id);
-    const wasSelected = state.selected.indexOf(id) >= 0;
-    if (wasSelected) {
-      state.selected = state.selected.filter(function (x) { return x !== id; });
-      saveArray(KEY.selected, state.selected);
-      addPendingUnpick([id]);
-    }
-    saveArray(KEY.skipped, state.skipped);
-    syncPush("skipped", id);
-    if (wasSelected) syncDelete("selected", id).then(function (ok) { if (ok) removePendingUnpick([id]); });
-    if (state.detailId === id) hideDrawer();
-    render();
-    toast("건너뛰었습니다", null);
-  }
-
-  function toggleEn(id) {
-    if (state.enOpen.has(id)) state.enOpen.delete(id); else state.enOpen.add(id);
-    saveArray(KEY.en, Array.from(state.enOpen));
-    const card = document.querySelector('.card[data-id="' + id + '"]');
-    if (card) {
-      const fresh = document.createElement("div");
-      fresh.innerHTML = cardHtml(byId(id));
-      card.replaceWith(fresh.firstElementChild);
-      const btn = document.querySelector('.card[data-id="' + id + '"] .en-toggle[data-act="en"]');
-      if (btn) btn.focus();
-    }
-  }
-
-  function switchTab(tab) {
-    if (openDrawer) hideDrawer();
-    state.tab = tab;
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function nextSet() {
-    const n = SETS.length;
-    const cur = state.set;
-    let target = -1;
-    for (let k = 1; k <= n; k++) {
-      const i = (cur + k) % n;
-      if (unseenOf(SETS[i]).length > 0) { target = i; break; }
-    }
-    if (target < 0) {
-      /* 모든 세트를 확인했다 — 세트 번호를 순환시키지 않고 지금 자리에 머문다 */
-      render();
-      toast("모든 세트를 확인했습니다 · 새 문장은 다음 업데이트에 추가됩니다", null);
-      return;
-    }
-    if (target === cur) {
-      toast("다른 세트에 남은 문장이 없습니다 · 이 세트에 " + unseenOf(SETS[cur]).length + "건 남아 있습니다", null);
-      return;
-    }
-    const left = unseenOf(SETS[target]).length;
-    state.set = target;
-    try {
-      localStorage.setItem(KEY.set, String(target));
-      localStorage.setItem(KEY.setTs, String(Date.now()));
-    } catch (e) {}
-    setPendingOn();
-    pushSet();
-    if (state.tab !== "new") state.tab = "new";
-    state.cat = "all"; state.status = "all"; state.q = "";
-    document.getElementById("search").value = "";
-    document.getElementById("statusSel").value = "all";
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    toast("세트 " + (target + 1) + "로 바뀌었습니다 · 새 문장 " + left + "건", null);
-  }
-
-  function resetFilter() {
-    state.cat = "all"; state.status = "all"; state.q = "";
-    document.getElementById("search").value = "";
-    document.getElementById("statusSel").value = "all";
-    render();
   }
 
   /* ── 상세 ── */
+  function mCell(label, raw) {
+    const miss = raw === null || raw === undefined || raw === "";
+    return '<div class="m-cell"><span class="k">' + label + '</span><span class="v' + (miss ? " miss" : "") + '">' +
+      (miss ? "미공개" : esc(raw)) + '</span></div>';
+  }
+
   function renderDetail(id) {
-    const item = byId(id);
-    if (!item) return;
+    const it = byId(id);
+    if (!it) return;
     state.detailId = id;
-    const picked = state.selected.indexOf(id) >= 0;
+    const d = decOf(id);
+    const ms = metricsState(it);
+    const ref = state.refined[id] ? state.refined[id].text : "";
+    const isCustom = !!it.custom || !!state.custom[id];
     const box = document.getElementById("detailBody");
     box.innerHTML =
-      '<div class="d-tags"><span>' + esc(item.categoryLabel) + " · " + esc(item.id) + '</span>' +
-        '<span style="margin-left:auto">' + markHtml(item) + '</span></div>' +
-      '<p class="d-quote">' + esc(item.text) + '</p>' +
-      '<div class="f"><div class="f-label">출처</div><div class="f-val">' + esc(item.credit) + '</div></div>' +
-      (item.en ? '<div class="f"><div class="f-label">영문 원문</div><div class="f-val" lang="en">' + esc(item.en) + '</div></div>' : "") +
-      '<div class="f"><div class="f-label">메모</div><div class="f-val">' + esc(item.note || "-") + '</div></div>' +
-      (item.variant ? '<div class="f"><div class="f-label">변형</div><div class="f-val">' + esc(item.variant) + '</div></div>' : "") +
-      '<div class="f"><div class="f-label">키워드</div><div class="f-val">' + esc((item.keywords || []).join(", ") || "-") + '</div></div>' +
+      '<div class="d-tags"><span>' + esc(PF_LABEL[platOf(it)]) + (it.topic ? " · " + esc(it.topic) : "") + " · " + esc(it.id) + '</span>' +
+        '<span style="margin-left:auto" class="mark ' + ms.cls + '">' + ms.label + '</span></div>' +
+      '<p class="d-text">' + esc(it.text) + '</p>' +
+      '<div class="f"><div class="f-label">작성 계정</div><div class="f-val">' + esc(it.author || "-") + (it.authorName ? " · " + esc(it.authorName) : "") + '</div></div>' +
+      '<div class="f"><div class="f-label">원문 링크</div><div class="f-val"><a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.url) + '</a></div></div>' +
+      '<div class="f"><div class="f-label">작성일 · 수집일</div><div class="f-val">' + esc(it.postedAt || "미상") + ' · 수집 ' + esc(it.collectedAt || "-") + '</div></div>' +
+      '<div class="f"><div class="f-label">반응 지표</div><div class="m-grid">' +
+        mCell("좋아요", it.likesRaw) + mCell("공유·리포스트", it.sharesRaw) + mCell("댓글", it.commentsRaw) +
+        mCell("조회", it.viewsRaw) + mCell("북마크", it.bookmarksRaw) +
+      '</div></div>' +
+      '<div class="f"><div class="f-label">지표 확인 방법</div><div class="f-val muted">' + esc(it.metricsSource || "-") +
+        (it.note ? "<br>" + esc(it.note) : "") + '</div></div>' +
+      '<div class="f refine-box"><div class="f-label">글반장 문구로 다듬기</div>' +
+        '<textarea id="refineInput" placeholder="글반장에 올릴 문구로 다듬어 적어 두세요">' + esc(ref) + '</textarea>' +
+        '<div class="refine-row"><button type="button" class="btn-main" data-act="saveRefine" data-id="' + esc(id) + '">문구 저장</button>' +
+        '<button type="button" class="btn-quiet" data-act="copyRefine" data-id="' + esc(id) + '">문구 복사</button>' +
+        '<span class="refine-state" id="refineState"></span></div></div>' +
       '<div class="d-acts">' +
-        '<button type="button" class="act pick' + (picked ? " is-on" : "") + '" data-act="' + (picked ? "unpick" : "pick") + '" data-id="' + id + '">' +
-          (picked ? "담김 · 빼기" : "담기") + '</button>' +
-        '<button type="button" class="act bordered" data-act="skip" data-id="' + id + '">건너뛰기</button>' +
-        '<button type="button" class="act bordered share' + (shareDone(id) ? " is-on" : "") + '" data-act="share" data-id="' + id + '">' +
-          (shareDone(id) ? "공유함" : "공유하기") + '</button>' +
+        '<button type="button" class="act adopt' + (d === "adopt" ? " is-on" : "") + '" data-act="adopt" data-id="' + esc(id) + '">' + (d === "adopt" ? "채택됨" : "채택") + '</button>' +
+        '<button type="button" class="act hold' + (d === "hold" ? " is-on" : "") + '" data-act="hold" data-id="' + esc(id) + '">' + (d === "hold" ? "보류됨" : "보류") + '</button>' +
+        '<button type="button" class="act exclude' + (d === "exclude" ? " is-on" : "") + '" data-act="exclude" data-id="' + esc(id) + '">' + (d === "exclude" ? "제외됨" : "제외") + '</button>' +
+        (d !== "none" ? '<button type="button" class="act bordered" data-act="clear" data-id="' + esc(id) + '">미검토로</button>' : "") +
+        (isCustom ? '<button type="button" class="act wide" data-act="removeCustom" data-id="' + esc(id) + '">이 글 삭제</button>' : "") +
       '</div>';
   }
 
-  function openDetail(id) { renderDetail(id); showDrawer(); }
-
-  /* ── 내보내기 ── */
-  function selectedItems() { return state.selected.map(byId).filter(Boolean); }
-
-  function exportAs(format) {
-    const items = selectedItems();
-    if (!items.length) { toast("담은 문장이 없습니다. 먼저 담아 주세요.", null); return; }
-
-    if (format === "txt") {
-      copy(items.map(function (it, i) {
-        return (i + 1) + ". " + it.text + "\n   출처: " + it.credit + "\n   상태: " +
-          (it.status === "unclear" ? "출처 불분명 (확인 필요)" : "출처 확인") +
-          (it.note ? "\n   메모: " + it.note : "");
-      }).join("\n\n"), "텍스트를 복사했습니다.");
-      return;
+  function openDetail(id, focusRefine) {
+    renderDetail(id);
+    showDrawer();
+    if (focusRefine) {
+      const ta = document.getElementById("refineInput");
+      if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
     }
-
-    if (format === "json") {
-      download("banjang-selected.json", JSON.stringify(items, null, 2), "application/json;charset=utf-8");
-      toast("JSON 파일을 저장했습니다.", null);
-      return;
-    }
-
-    if (format === "csv") {
-      const head = ["id", "category", "categoryLabel", "text", "en", "credit", "status", "keywords", "note", "variant"];
-      const rows = [head.join(",")];
-      items.forEach(function (it) {
-        rows.push([it.id, it.category, it.categoryLabel, it.text, it.en || "", it.credit, it.status,
-          (it.keywords || []).join(" | "), it.note || "", it.variant || ""].map(csv).join(","));
-      });
-      download("banjang-selected.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
-      toast("CSV 파일을 저장했습니다.", null);
-      return;
-    }
-
-    if (format === "md") {
-      copy(items.map(function (it) {
-        return "- **" + it.text + "**\n  - 출처: " + it.credit + "\n  - 상태: " +
-          (it.status === "unclear" ? "출처 불분명 (확인 필요)" : "출처 확인") +
-          (it.en ? "\n  - 원문: " + it.en : "") +
-          (it.note ? "\n  - 메모: " + it.note : "");
-      }).join("\n"), "마크다운을 복사했습니다.");
-    }
-  }
-
-  function csv(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
-
-  function download(name, content, mime) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  function copy(text, msg, action) {
-    const done = function () { toast(msg, action || null); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
-    } else {
-      fallbackCopy(text, done);
-    }
-  }
-
-  function fallbackCopy(text, done) {
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", "");
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
-    ta.remove();
-    done();
   }
 
   /* ── 토스트 ── */
@@ -3329,11 +1443,27 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = action.label;
-      b.addEventListener("click", function () { action.run(); el.remove(); });
+      b.addEventListener("click", function () { el.remove(); action.run(); });
       el.appendChild(b);
     }
     wrap.appendChild(el);
-    setTimeout(function () { el.remove(); }, 4200);
+    setTimeout(function () { el.remove(); }, 5000);
+  }
+
+  function copy(text, msg) {
+    if (!text) { toast("복사할 문구가 없습니다", null); return; }
+    const done = function () { toast(msg, null); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else { fallbackCopy(text, done); }
+  }
+  function fallbackCopy(text, done) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove(); done();
   }
 
   /* ── 드로어 ── */
@@ -3349,13 +1479,10 @@
     const btn = d.querySelector(".btn-close");
     if (btn) btn.focus({ preventScroll: true });
   }
-
   function hideDrawer() {
     if (!openDrawer) return;
     const d = document.getElementById("detailDrawer");
-    d.classList.remove("is-on");
-    d.classList.remove("is-dragging");
-    d.style.transform = "";
+    d.classList.remove("is-on"); d.classList.remove("is-dragging"); d.style.transform = "";
     d.setAttribute("aria-hidden", "true");
     document.getElementById("scrim").classList.remove("is-on");
     document.body.classList.remove("is-locked");
@@ -3374,7 +1501,6 @@
       startX = e.clientX; startY = e.clientY;
       head.setPointerCapture(e.pointerId);
     });
-
     head.addEventListener("pointermove", function (e) {
       if (!dragging) return;
       dx = e.clientX - startX; dy = e.clientY - startY;
@@ -3386,89 +1512,161 @@
         drawer.classList.add("is-dragging"); drawer.style.transform = "translateX(" + dx + "px)";
       }
     });
-
     function end() {
       if (!dragging) return;
       dragging = false;
-      drawer.classList.remove("is-dragging");
-      drawer.style.transform = "";
+      drawer.classList.remove("is-dragging"); drawer.style.transform = "";
       const isMobile = window.matchMedia("(max-width: 860px)").matches;
       const passed = isMobile && vertical ? dy > 90 : dx > 90;
       if (passed) hideDrawer();
       dx = 0; dy = 0;
     }
-
     head.addEventListener("pointerup", end);
     head.addEventListener("pointercancel", end);
   }
 
+  /* ── 직접 추가 ── */
+  function todayKST() {
+    try { return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function toRaw(v) {
+    const n = Number(v);
+    if (!isFinite(n) || v === "" || v === null) return null;
+    return n.toLocaleString("ko-KR");
+  }
+  function numOrNull(v) {
+    if (v === "" || v === null || v === undefined) return null;
+    const n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  function openAddDialog() {
+    const dlg = document.getElementById("addDlg");
+    document.getElementById("addForm").reset();
+    document.getElementById("formErr").textContent = "";
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    setTimeout(function () { document.getElementById("fPlatform").focus(); }, 40);
+  }
+
+  function submitAdd(e) {
+    if (e) e.preventDefault();
+    const err = document.getElementById("formErr");
+    const platform = document.getElementById("fPlatform").value;
+    const authorRaw = document.getElementById("fAuthor").value.trim();
+    const author = authorRaw ? (authorRaw.charAt(0) === "@" ? authorRaw : "@" + authorRaw) : "@직접입력";
+    const authorName = document.getElementById("fAuthorName").value.trim();
+    const url = document.getElementById("fUrl").value.trim();
+    const text = document.getElementById("fText").value.trim();
+    const topic = document.getElementById("fTopic").value.trim();
+    const likes = numOrNull(document.getElementById("fLikes").value);
+    const shares = numOrNull(document.getElementById("fShares").value);
+    const comments = numOrNull(document.getElementById("fComments").value);
+    const views = numOrNull(document.getElementById("fViews").value);
+    const note = document.getElementById("fNote").value.trim();
+
+    if (!/^https?:\/\//i.test(url)) { err.textContent = "원문 링크는 http:// 또는 https:// 로 시작해야 합니다."; document.getElementById("fUrl").focus(); return; }
+    if (!text) { err.textContent = "본문 발췌를 적어 주세요."; document.getElementById("fText").focus(); return; }
+    err.textContent = "";
+
+    const today = todayKST();
+    const id = "u-" + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
+    const item = {
+      id: id, platform: platform, author: author, authorName: authorName, text: text,
+      postedAt: "", collectedAt: today, topic: topic, url: url,
+      likes: likes, likesRaw: toRaw(likes), shares: shares, sharesRaw: toRaw(shares),
+      comments: comments, commentsRaw: toRaw(comments), views: views, viewsRaw: toRaw(views),
+      bookmarks: null, bookmarksRaw: null,
+      metricsSource: "직접 입력 · " + today + (note ? " · " + note : ""),
+      note: note, custom: true, t: Date.now()
+    };
+    addCustom(item);
+    const dlg = document.getElementById("addDlg");
+    if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+    state.platform = "all"; state.status = "all"; state.q = "";
+    document.getElementById("search").value = "";
+    render();
+    toast("SNS 글을 추가했습니다", {
+      label: "되돌리기",
+      run: function () { removeCustom(id); }
+    });
+  }
+
   /* ── 이벤트 ── */
   function handleAction(act, id) {
-    if (act === "detail") openDetail(id);
-    else if (act === "pick") pick(id);
-    else if (act === "unpick") unpick(id);
-    else if (act === "skip") skip(id);
-    else if (act === "share") shareQuote(id);
-    else if (act === "en") toggleEn(id);
-    else if (act === "nextSet") nextSet();
-    else if (act === "goNew") switchTab("new");
-    else if (act === "goPicked") switchTab("picked");
-    else if (act === "resetFilter") resetFilter();
-    else if (act === "clearPicked") {
-      const gone = state.selected.slice();
-      state.selected = [];
-      saveArray(KEY.selected, state.selected);
-      addPendingUnpick(gone);
-      syncDeleteAll("selected").then(function (ok) { if (ok) removePendingUnpick(gone); });
-      render();
-      toast("담은 문장을 비웠습니다.", null);
+    if (act === "adopt") { setDecision(id, decOf(id) === "adopt" ? "none" : "adopt"); }
+    else if (act === "hold") { setDecision(id, decOf(id) === "hold" ? "none" : "hold"); }
+    else if (act === "exclude") { setDecision(id, decOf(id) === "exclude" ? "none" : "exclude"); }
+    else if (act === "clear") { setDecision(id, "none"); }
+    else if (act === "refine") { openDetail(id, true); }
+    else if (act === "detail") { openDetail(id, false); }
+    else if (act === "saveRefine") {
+      const ta = document.getElementById("refineInput");
+      if (!ta) return;
+      saveRefined(id, ta.value.trim());
     }
+    else if (act === "copyRefine") {
+      const ta = document.getElementById("refineInput");
+      const text = ta ? ta.value.trim() : "";
+      copy(text, "다듬은 문구를 복사했습니다");
+    }
+    else if (act === "removeCustom") { removeCustom(id); }
+    else if (act === "resetFilter") { resetFilter(); }
+    else if (act === "openAdd") { openAddDialog(); }
+  }
+
+  function resetFilter() {
+    state.status = "all"; state.q = "";
+    document.getElementById("search").value = "";
+    render();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     const savedTheme = (function () { try { return localStorage.getItem(KEY.theme); } catch (e) { return null; } })();
     applyTheme(savedTheme === "dark" ? "dark" : "light");
+    paintSync();
 
     document.getElementById("themeBtn").addEventListener("click", function () {
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
-
-    document.getElementById("updateBtn").addEventListener("click", nextSet);
-
-    document.querySelectorAll("[data-tab]").forEach(function (b) {
-      b.addEventListener("click", function () { switchTab(b.dataset.tab); });
+    document.getElementById("addBtn").addEventListener("click", openAddDialog);
+    document.getElementById("addCancel").addEventListener("click", function () {
+      const dlg = document.getElementById("addDlg");
+      if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+    });
+    document.getElementById("addForm").addEventListener("submit", submitAdd);
+    document.getElementById("addDlg").addEventListener("click", function (e) {
+      if (e.target === this) this.close();
     });
 
-    document.getElementById("statusSel").addEventListener("change", function (e) {
-      state.status = e.target.value;
+    document.getElementById("platformTabs").addEventListener("click", function (e) {
+      const b = e.target.closest("[data-platform]");
+      if (!b) return;
+      state.platform = b.dataset.platform;
+      state.status = "all";
       render();
     });
 
-    document.getElementById("chips").addEventListener("click", function (e) {
-      const c = e.target.closest("[data-cat]");
+    document.getElementById("stateChips").addEventListener("click", function (e) {
+      const c = e.target.closest("[data-status]");
       if (!c) return;
-      state.cat = c.dataset.cat;
+      state.status = c.dataset.status;
       render();
     });
 
+    document.getElementById("sortSel").addEventListener("change", function (e) {
+      state.sort = e.target.value;
+      render();
+    });
     document.getElementById("search").addEventListener("input", function (e) {
       state.q = e.target.value;
       render();
     });
-
     document.getElementById("resetBtn").addEventListener("click", resetFilter);
 
     document.getElementById("grid").addEventListener("click", function (e) {
-      const t = e.target.closest("[data-act], [data-export]");
+      const t = e.target.closest("[data-act]");
       if (!t) return;
-      if (t.dataset.export) { exportAs(t.dataset.export); return; }
-      handleAction(t.dataset.act, t.dataset.id);
-    });
-
-    document.getElementById("pickedBar").addEventListener("click", function (e) {
-      const t = e.target.closest("[data-act], [data-export]");
-      if (!t) return;
-      if (t.dataset.export) { exportAs(t.dataset.export); return; }
       handleAction(t.dataset.act, t.dataset.id);
     });
 
@@ -3485,92 +1683,28 @@
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && openDrawer) hideDrawer();
-      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+      if (e.key === "/" && ["INPUT", "SELECT", "TEXTAREA"].indexOf(document.activeElement.tagName) < 0) {
         e.preventDefault();
         document.getElementById("search").focus();
       }
     });
 
     bindDrag();
+    state.booted = true;
     render();
 
-    /* 첫 동기화가 끝나기 전에는 카드를 그리지 않는다 (render 안에서 로딩 문구만 표시) */
-    let booted = false;
-    function finishBoot() {
-      if (booted) return;
-      booted = true;
-      state.booted = true;
-      render();
-    }
-    setTimeout(finishBoot, 3500);   // 연결이 아주 느릴 때를 위한 상한
-
-    /* 동기화 UI */
-    const syncDlg = document.getElementById("syncDlg");
-    document.getElementById("syncSql").textContent = SYNC_SQL;
-    document.getElementById("syncBtn").addEventListener("click", function () {
-      paintSync();
-      if (syncDlg.showModal) syncDlg.showModal(); else syncDlg.setAttribute("open", "");
-    });
-    document.getElementById("syncCopy").addEventListener("click", function () {
-      copy(SYNC_SQL, "SQL을 복사했습니다 · Supabase SQL Editor에 붙여넣고 실행하세요");
-    });
-    document.getElementById("syncClose").addEventListener("click", function () { syncDlg.close(); });
-    document.getElementById("syncRetry").addEventListener("click", function () {
-      syncPull().then(function (ok) {
-        toast(ok ? "동기화에 연결되었습니다" : "아직 연결되지 않았습니다 · SQL을 먼저 실행해 주세요", null);
-        if (ok) syncDlg.close();
-      });
-    });
-    syncPull().then(finishBoot);
-    /* 폰에서 담은 것을 PC로 돌아왔을 때 바로 반영한다 */
-    let pollTimer = 0;
-    let offlinePullAt = 0;
-    function quietPull() {
-      if (document.visibilityState === "hidden") return;
-      if (sync.busy) return;
-      /* 연결에 실패하면 점점 간격을 늘려 계속 다시 시도한다(최대 30초).
-         연결이 되면 그동안 이 기기에만 있던 건너뛰기·담기를 바로 서버로 올린다 */
-      if (!sync.on && sync.failedAt) {
-        const wait = Math.min(30000, 4000 * Math.pow(2, Math.min(sync.failCount || 1, 3)));
-        if (Date.now() - sync.failedAt < wait) return;
-        if (Date.now() - offlinePullAt < 1000) return;
-        offlinePullAt = Date.now();
-      }
-      syncPull();
-    }
-    function pullNow() {
-      if (document.visibilityState !== "hidden") syncPull();
-    }
-    document.addEventListener("visibilitychange", pullNow);
-    window.addEventListener("focus", pullNow);
-    window.addEventListener("pageshow", function (e) { if (e && e.persisted) pullNow(); });
-    window.addEventListener("online", function () { sync.failedAt = 0; pullNow(); });
-    pollTimer = setInterval(quietPull, 6000);
-    window.addEventListener("beforeunload", function () { clearInterval(pollTimer); });
-
-    /* 같은 기기에서 탭을 둘 다 열어 둔 경우에도 바로 맞춘다 */
+    /* 폰에서 바꾼 것을 PC로 돌아왔을 때 바로 반영 */
+    document.addEventListener("visibilitychange", function () { if (ds) { ds.refresh(); flushDirty(); } });
+    window.addEventListener("online", function () { if (ds) ds.refresh(); });
     window.addEventListener("storage", function (e) {
       if (!e || !e.key) return;
-      if (e.key === KEY.skipped) {
-        state.skipped = unionIds(state.skipped, loadArray(KEY.skipped));
-      } else if (e.key === KEY.selected) {
-        state.selected = loadArray(KEY.selected);
-      } else if (e.key === KEY_NOTION) {
-        state.notionIds = loadArray(KEY_NOTION);
-      } else if (e.key === KEY.pendingUnpick) {
-        state.pendingUnpick = loadArray(KEY.pendingUnpick);
-        return;
-      } else if (e.key === KEY.set) {
-        const v = readNum(KEY.set, -1);
-        if (v >= 0 && v < SETS.length) state.set = v;
-      } else {
-        return;
-      }
-      const skipMap = {};
-      state.skipped.forEach(function (id) { skipMap[id] = 1; });
-      state.selected = state.selected.filter(function (id) { return !skipMap[id]; });
-      saveArray(KEY.skipped, state.skipped);
+      if (e.key === KEY.decisions) state.decisions = loadMap(KEY.decisions);
+      else if (e.key === KEY.refined) state.refined = loadMap(KEY.refined);
+      else if (e.key === KEY.custom) state.custom = loadMap(KEY.custom);
+      else if (e.key === KEY.removed) state.removed = loadMap(KEY.removed);
+      else return;
       render();
+      if (state.detailId) renderDetail(state.detailId);
     });
   });
 </script>
